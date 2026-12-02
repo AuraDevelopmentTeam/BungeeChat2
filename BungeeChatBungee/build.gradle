@@ -1,0 +1,62 @@
+plugins {
+    id "com.gradleup.shadow"
+}
+
+base {
+    archivesName = "BungeeChat-Bungee"
+}
+
+dependencies {
+    // brigadier 1.0.16-SNAPSHOT (a dependency of bungeecord-protocol 1.16) is no longer published; not needed here
+    compileOnly(libs.bungeecord.api) { exclude group: "net.md-5", module: "brigadier" }
+    testImplementation(libs.bungeecord.api) { exclude group: "net.md-5", module: "brigadier" }
+
+    implementation project(":BungeeChatApi")
+    implementation project(":BungeeChatCommon")
+
+    // Bundled and relocated in the jar (HOCON and MessagesTranslator come from the common module)
+    implementation libs.bstats.bungeecord
+
+    testImplementation libs.commons.io
+}
+
+processResources {
+    def props = [
+            id         : pluginId,
+            name       : pluginName,
+            version    : project.version.toString(),
+            description: rootProject.description
+    ]
+    inputs.properties(props)
+    filesMatching("plugin.yml") {
+        expand(props)
+    }
+}
+
+tasks.named("jar") {
+    archiveClassifier = "dev"
+}
+
+tasks.named("shadowJar") {
+    from(rootProject.files("LICENSE", "README.md", "CHANGELOG.md"))
+
+    relocate "com.typesafe.config", "dev.aura.bungeechat.shadow.com.typesafe.config"
+    relocate "dev.aura.lib.messagestranslator", "dev.aura.bungeechat.shadow.dev.aura.lib.messagestranslator"
+    // bStats refuses to start when it is not relocated
+    relocate "org.bstats", "dev.aura.bungeechat.shadow.org.bstats"
+}
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule { limit { minimum = 0.4 } }
+    }
+}
+check.dependsOn jacocoTestCoverageVerification
+
+test {
+    // The tests set global singletons (ProxyServer.setInstance...).
+    // One JVM per test class, like the isolation PowerMock provided.
+    forkEvery = 1
+}
+
+apply from: rootProject.file("gradle/publishing.gradle")

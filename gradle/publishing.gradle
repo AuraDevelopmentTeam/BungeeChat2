@@ -1,0 +1,256 @@
+// =====================================================================
+// Publishing chain, applied by the published modules (API, BungeeCord, Velocity).
+//
+// Same tasks and properties as the old GradleCommon, so .gitlab-ci.yml keeps working:
+//   - uploadArchives   publishes to auradev_maven, or to <repository root>/maven without it
+//                      (credentials: maven_user, maven_password)
+//   - releaseSnapshot  same as uploadArchives
+//   - release          publishes to auradev_release_maven when it is set with auradev_maven,
+//                      otherwise same as uploadArchives
+//   - signing          jars and publications are signed with PGP when signing.keyId,
+//                      signing.password and signing.secretKeyRingFile are set
+//                      (or the keyId, password and secretKeyRingFile environment variables)
+//   - devUpdateWebHook posts each dev version on Discord after uploadArchives
+// The release message (releaseWebHook) and gitTag are in the root build.gradle.
+//
+// Plugin modules publish the plugin jar (dependencies included), the API publishes a regular
+// library. Both also publish a sources jar and a javadoc jar built from delomboked sources.
+// =====================================================================
+
+apply plugin: "maven-publish"
+apply plugin: "signing"
+
+def libs = rootProject.libs
+boolean isPlugin = plugins.hasPlugin("com.gradleup.shadow")
+String artifactName = base.archivesName.get()
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+// ---------------------------------------------------------------------
+// Javadoc, generated from delomboked sources
+// ---------------------------------------------------------------------
+
+configurations {
+    lombokTool {
+        canBeConsumed = false
+    }
+}
+
+dependencies {
+    lombokTool libs.lombok
+}
+
+def delombok = tasks.register("delombok", JavaExec) {
+    group = "build"
+    description = "Generates Lombok free sources for the javadoc"
+    dependsOn "compileJava"
+
+    // The API replaces @version@ and other tokens first, see BungeeChatApi/build.gradle
+    def sourceDirs = files(project.hasProperty("delombokSourceDirs") ? project.delombokSourceDirs : sourceSets.main.java.srcDirs)
+    def compileClasspath = sourceSets.main.compileClasspath
+    def outputDir = layout.buildDirectory.dir("delombok")
+
+    inputs.files(sourceDirs).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(compileClasspath).withNormalizer(ClasspathNormalizer)
+    outputs.dir(outputDir)
+
+    onlyIf { sourceDirs.files.any { it.exists() } }
+
+    mainClass = "lombok.launch.Main"
+    classpath = configurations.lombokTool
+    argumentProviders.add({
+        ["delombok"] +
+                sourceDirs.files.findAll { it.exists() }*.path +
+                ["-d", outputDir.get().asFile.path,
+                 "--encoding=UTF-8",
+                 "--classpath=${compileClasspath.asPath}".toString()]
+    } as CommandLineArgumentProvider)
+
+    doFirst { outputDir.get().asFile.deleteDir() }
+    // Only keep the Java sources (lombok.config files are copied too)
+    doLast { fileTree(outputDir) { exclude "**/*.java" }.each { it.delete() } }
+}
+
+tasks.named("javadoc", Javadoc) {
+    dependsOn delombok
+    source = files(delombok).asFileTree
+    classpath = sourceSets.main.compileClasspath
+    failOnError = false
+
+    def title = "${artifactName} - ${project.version}"
+    def release = tasks.named("compileJava", JavaCompile).get().options.release.get()
+
+    options {
+        memberLevel = JavadocMemberLevel.PROTECTED
+        encoding = "UTF-8"
+        charSet = "UTF-8"
+        docTitle = title
+        windowTitle = title
+        header = "<b>${title}</b>"
+        author = true
+        use = true
+        addStringOption("-release", release.toString())
+        addStringOption("Xdoclint:none", "-quiet")
+    }
+}
+
+// ---------------------------------------------------------------------
+// Maven publication
+// ---------------------------------------------------------------------
+
+def auradevMaven = findProperty("auradev_maven")
+def auradevReleaseMaven = auradevMaven ? findProperty("auradev_release_maven") : null
+boolean hasCredentials = project.hasProperty("maven_user")
+
+publishing {
+    publications {
+        create("maven", MavenPublication) {
+            artifactId = artifactName
+
+            if (isPlugin) {
+                // The plugin jar already contains its dependencies: no dependency in the POM
+                artifact tasks.named("pluginJar")
+                artifact tasks.named("sourcesJar")
+                artifact tasks.named("javadocJar")
+            } else {
+                from components.java
+                // Resolved versions in the POM (Maven doesn't understand ranges like 1.1.+)
+                versionMapping {
+                    usage("java-api") { fromResolutionOf("runtimeClasspath") }
+                    usage("java-runtime") { fromResolutionResult() }
+                }
+            }
+
+            pom {
+                name = artifactName
+                description = project.description ?: rootProject.description
+                url = "https://gitlab.aura-dev.team/AuraDev/BungeeChat2"
+                scm {
+                    url = "https://gitlab.aura-dev.team/AuraDev/BungeeChat2"
+                    connection = "scm:git:git@gitlab.aura-dev.team:AuraDev/BungeeChat2.git"
+                    developerConnection = "scm:git:gitlab.aura-dev.team:AuraDev/BungeeChat2.git"
+                }
+                issueManagement {
+                    system = "github"
+                    url = "https://github.com/AuraDevelopmentTeam/BungeeChat2/issues"
+                }
+                licenses {
+                    license {
+                        name = "GNU General Public License v3.0"
+                        url = "https://github.com/AuraDevelopmentTeam/BungeeChat2/blob/master/LICENSE"
+                        distribution = "repo"
+                    }
+                }
+                developers {
+                    developer {
+                        id = "brainstone"
+                        name = "The_BrainStone"
+                        roles = ["developer", "development leader", "team leader"]
+                    }
+                    developer {
+                        id = "shawn_ian"
+                        name = "shawn_ian"
+                        roles = ["former developer"]
+                    }
+                }
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            name = "auraDev"
+            if (auradevMaven) {
+                url = auradevMaven
+                if (hasCredentials) {
+                    credentials {
+                        username = findProperty("maven_user")
+                        password = findProperty("maven_password")
+                    }
+                }
+            } else {
+                url = rootProject.layout.projectDirectory.dir("maven").asFile
+            }
+        }
+
+        if (auradevReleaseMaven) {
+            maven {
+                name = "auraDevRelease"
+                url = auradevReleaseMaven
+                if (hasCredentials) {
+                    credentials {
+                        username = findProperty("maven_user")
+                        password = findProperty("maven_password")
+                    }
+                }
+            }
+        }
+    }
+}
+
+def uploadArchives = tasks.register("uploadArchives") {
+    group = "publishing"
+    description = "Publishes the jars to auradev_maven (or to <repository root>/maven)"
+    dependsOn "publishMavenPublicationToAuraDevRepository"
+}
+
+tasks.register("releaseSnapshot") {
+    group = "publishing"
+    description = "Publishes a snapshot (same as uploadArchives)"
+    dependsOn uploadArchives
+}
+
+tasks.register("release") {
+    group = "publishing"
+    description = "Publishes a release to auradev_release_maven (or like uploadArchives without it)"
+    dependsOn(auradevReleaseMaven ? "publishMavenPublicationToAuraDevReleaseRepository" : uploadArchives)
+}
+
+// ---------------------------------------------------------------------
+// PGP signing
+// ---------------------------------------------------------------------
+
+["keyId", "password", "secretKeyRingFile"].each { key ->
+    String value = System.getenv(key)
+    if (value != null && !project.hasProperty("signing.${key}")) {
+        project.ext."signing.${key}" = value
+    }
+}
+
+boolean shouldSign = ["signing.keyId", "signing.password", "signing.secretKeyRingFile"].every { project.hasProperty(it) }
+
+if (shouldSign) {
+    signing {
+        sign publishing.publications.maven
+
+        // Signatures (.asc) next to the jars in build/libs, like before
+        def jarTasks = [tasks.jar, tasks.sourcesJar, tasks.javadocJar]
+        if (isPlugin) jarTasks << tasks.pluginJar
+        def signTasks = sign(*jarTasks)
+        tasks.named("assemble") { dependsOn signTasks }
+    }
+}
+
+// ---------------------------------------------------------------------
+// Discord message for each dev version
+// ---------------------------------------------------------------------
+
+def devUpdateWebHook = rootProject.ext.devUpdateWebHook
+
+if (devUpdateWebHook) {
+    def postDevUpdateDiscordMessage = tasks.register("postDevUpdateDiscordMessage") {
+        group = "publishing"
+        description = "Posts the new dev version on Discord"
+        // Nothing to link to when publishing to the local maven folder
+        onlyIf { auradevMaven != null }
+
+        String header = "**A new dev version for ${project.name} just released:**"
+        String body = auradevMaven ? "${project.version}\n${rootProject.ext.mavenJarUrl(auradevMaven, project.group, artifactName, project.version)}" : ""
+        doLast { rootProject.ext.postDiscordMessage(devUpdateWebHook, header, body) }
+    }
+
+    uploadArchives.configure { finalizedBy postDevUpdateDiscordMessage }
+}

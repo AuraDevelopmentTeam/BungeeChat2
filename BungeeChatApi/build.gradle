@@ -1,15 +1,44 @@
-apply from: "../GradleCommon/common.gradle"
+import org.apache.tools.ant.filters.ReplaceTokens
+
+description = "The API for Bungee Chat!"
+// Published as dev.aura.bungeechat.api:BungeeChatApi, like before
+group = "dev.aura.bungeechat.api"
 
 dependencies {
-    api "dev.aura.lib.version:VersionLib:${versionLib_version}"
+    api libs.versionLib
+}
+
+// Replaces @version@, @build@ and @buildType@ in the sources (BungeeChatApi.java)
+// before compiling them, like GradleCommon did.
+def tokens = [
+        id         : pluginId,
+        name       : pluginName,
+        version    : project.version.toString(),
+        group      : project.group.toString(),
+        description: project.description,
+        build      : rootProject.ext.bcBuildNum,
+        buildType  : rootProject.ext.bcBuildType
+]
+
+def processSources = tasks.register("processSources", Sync) {
+    inputs.properties(tokens)
+    from sourceSets.main.java
+    into layout.buildDirectory.dir("generated/sources/tokens/main")
+    filter(ReplaceTokens, tokens: tokens)
+}
+
+tasks.named("compileJava", JavaCompile) {
+    source = files(processSources)
 }
 
 jacocoTestCoverageVerification {
     violationRules {
-        rule {
-            limit {
-                minimum = 0.5
-            }
-        }
+        rule { limit { minimum = 0.5 } }
     }
 }
+check.dependsOn jacocoTestCoverageVerification
+
+// The javadoc is generated from the sources with the tokens replaced
+ext.delombokSourceDirs = processSources
+
+apply from: rootProject.file("gradle/publishing.gradle")

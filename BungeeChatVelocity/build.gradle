@@ -1,0 +1,41 @@
+plugins {
+    id "com.gradleup.shadow"
+}
+
+base {
+    archivesName = "BungeeChat-Velocity"
+}
+
+dependencies {
+    compileOnly libs.velocity.api
+    annotationProcessor libs.velocity.api
+    testImplementation libs.velocity.api
+
+    implementation project(":BungeeChatApi")
+    implementation project(":BungeeChatCommon")
+}
+
+// Velocity 4.x requires Java 25
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+tasks.named("jar") {
+    archiveClassifier = "dev"
+}
+
+tasks.named("shadowJar") {
+    from(rootProject.files("LICENSE", "README.md", "CHANGELOG.md"))
+
+    relocate "com.typesafe.config", "dev.aura.bungeechat.shadow.com.typesafe.config"
+    relocate "dev.aura.lib.messagestranslator", "dev.aura.bungeechat.shadow.dev.aura.lib.messagestranslator"
+}
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule { limit { minimum = 0.4 } }
+    }
+}
+check.dependsOn jacocoTestCoverageVerification
+
+apply from: rootProject.file("gradle/publishing.gradle")

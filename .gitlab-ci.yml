@@ -1,5 +1,4 @@
 variables:
-  GIT_SUBMODULE_STRATEGY: recursive
   CACHE_KEY: "$CI_COMMIT_REF_NAME $CI_COMMIT_SHA"
   ORIG_ARTIFACTS1: "$CI_PROJECT_DIR/**/build/libs/*.jar*"
   ORIG_ARTIFACTS2: "$CI_PROJECT_DIR/**/build/distributions/*.zip*"
@@ -200,7 +199,7 @@ pages:
     - for file in $TRANSLATION_REPORTS; do dir="public/checkTranslations/$(basename "$(dirname "$file")")"; mkdir -p "$dir"; cp "$file" "$dir"; done
     - for file in $COVERAGE_REPORTS; do dir="public/coverage/$(basename "$file" | rev | cut -d- -f1 --complement | rev)"; mkdir -p "$dir"; unzip "$file" -d "$dir"; done
     - for file in $SPOTBUGS_REPORTS; do dir="public/spotbugs/$(basename "$file" | rev | cut -d- -f1 --complement | rev)"; mkdir -p "$dir"; unzip "$file" -d "$dir"; done
-    - GradleCommon/scripts/make_directory_listings.sh
+    - scripts/make_directory_listings.sh
     - find public -type f -regex '.*\.\(html?\|te?xt\|js\|css\|jpe?g\|png\|gif\)$' -exec gzip -fk9 {} \;
   when: always
   artifacts:

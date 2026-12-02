@@ -12,6 +12,8 @@ gradle-app.setting
 *-CoverageReport*
 # Spotbugs reports
 *-SpotbugsReport*
+# Local maven repository (uploadArchives without auradev_maven)
+/maven/
 
 # MC related folders
 run/

@@ -252,25 +252,23 @@ public class RegexUtil {
 
       if (ignoreDuplicateLetters) {
         stream =
-            stream.map(
-                token -> {
-                  if (token.length() > 1) return token;
-                  else return token + "+";
-                });
+            stream.map(token -> {
+              if (token.length() > 1) return token;
+              else return token + "+";
+            });
       }
 
       if (leetSpeak) {
         stream =
-            stream.map(
-                token -> {
-                  String firstLetter = Character.toString(token.charAt(0)).toUpperCase();
+            stream.map(token -> {
+              String firstLetter = Character.toString(token.charAt(0)).toUpperCase();
 
-                  if (LEET_PATTERNS.containsKey(firstLetter)) {
-                    token = LEET_PATTERNS.get(firstLetter).apply(token);
-                  }
+              if (LEET_PATTERNS.containsKey(firstLetter)) {
+                token = LEET_PATTERNS.get(firstLetter).apply(token);
+              }
 
-                  return token;
-                });
+              return token;
+            });
       }
 
       stream = stream.map(WILDCARD_STAR::apply).map(WILDCARD_QUESTION_MARK::apply);

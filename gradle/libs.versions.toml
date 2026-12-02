@@ -1,0 +1,72 @@
+[versions]
+# Platforms
+bungeecord = "1.16-R0.3"
+velocity = "4.3.1"
+
+# Libraries bundled in the plugin jars
+hocon = "1.4.0"
+# Version provided by BungeeCord 1.16; Velocity provides a newer, compatible one
+guava = "21.0"
+messagesTranslator = "1.5.1.+"
+versionLib = "1.1.+"
+bstats1 = "1.7"
+
+# Permission hooks (provided by the proxy)
+bungeeperms = "3.0"
+cloudnet2 = "2.1.17"
+cloudnet3 = "3.4.0-RELEASE"
+luckperms4 = "4.4"
+luckperms5 = "5.0"
+powerfulperms = "1.3.0"
+
+# Tooling
+lombok = "1.18.48"
+spotbugs = "4.10.5"
+codacyCoverageReporter = "7.1.0"
+
+# Tests
+junit4 = "4.13.2"
+mockito = "5.25.0"
+mariaDB4j = "3.3.1"
+mariadbJdbc = "2.4.1"
+commonsIo = "2.6"
+slf4jNop = "1.7.30"
+
+# Gradle plugins
+shadow = "9.6.1"
+spotless = "8.12.0"
+spotbugsPlugin = "6.5.15"
+
+[libraries]
+bungeecord-api = { module = "net.md-5:bungeecord-api", version.ref = "bungeecord" }
+velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
+
+hocon = { module = "com.typesafe:config", version.ref = "hocon" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+messagesTranslator = { module = "dev.aura.lib.messagestranslator:MessagesTranslator", version.ref = "messagesTranslator" }
+versionLib = { module = "dev.aura.lib.version:VersionLib", version.ref = "versionLib" }
+bstats-bungeecord = { module = "org.bstats:bstats-bungeecord", version.ref = "bstats1" }
+
+bungeeperms = { module = "net.alpenblock:BungeePerms", version.ref = "bungeeperms" }
+cloudnet2-bridge = { module = "de.dytanic.cloudnet:cloudnet-api-bridge", version.ref = "cloudnet2" }
+cloudnet3-cloudperms = { module = "de.dytanic.cloudnet:cloudnet-cloudperms", version.ref = "cloudnet3" }
+cloudnet3-driver = { module = "de.dytanic.cloudnet:cloudnet-driver", version.ref = "cloudnet3" }
+luckperms4-api = { module = "me.lucko.luckperms:luckperms-api", version.ref = "luckperms4" }
+luckperms5-api = { module = "net.luckperms:api", version.ref = "luckperms5" }
+powerfulperms-api = { module = "com.github.CheeseSoftware:PowerfulPermsAPI", version.ref = "powerfulperms" }
+
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", version.ref = "spotbugs" }
+codacy-coverage-reporter = { module = "com.codacy:codacy-coverage-reporter", version.ref = "codacyCoverageReporter" }
+
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mariaDB4j = { module = "ch.vorburger.mariaDB4j:mariaDB4j", version.ref = "mariaDB4j" }
+mariadb-jdbc = { module = "org.mariadb.jdbc:mariadb-java-client", version.ref = "mariadbJdbc" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commonsIo" }
+slf4j-nop = { module = "org.slf4j:slf4j-nop", version.ref = "slf4jNop" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugsPlugin" }
