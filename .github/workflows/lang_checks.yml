@@ -33,16 +33,14 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
-          java-version: 11
+          java-version: 25
           java-package: jdk
           distribution: 'temurin'
-      - name: Checkout submodules
-        run: git submodule update --init --recursive
       - name: Check code formatting
         run: ./gradlew ${{ env.GRADLE_CMD_OPTS }} checkTranslations
       - name: Print checkTranslations report files
         if: failure()
-        run: tail -n +1 *.lang.txt
+        run: tail -n +1 BungeeChatCommon/*.lang.txt
       #- name: Publish Language File Checks
       #  if: success() || failure()
       #  uses: actions/upload-artifact@v4

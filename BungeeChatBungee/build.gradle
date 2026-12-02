@@ -1,0 +1,39 @@
+plugins {
+    id "com.gradleup.shadow"
+}
+
+base {
+    archivesName = "BungeeChat-Bungee"
+}
+
+dependencies {
+    // The plugin itself is in the common module for now
+    implementation project(":BungeeChatApi")
+    implementation project(":BungeeChatCommon")
+}
+
+processResources {
+    def props = [
+            id         : pluginId,
+            name       : pluginName,
+            version    : project.version.toString(),
+            description: rootProject.description
+    ]
+    inputs.properties(props)
+    filesMatching("plugin.yml") {
+        expand(props)
+    }
+}
+
+tasks.named("jar") {
+    archiveClassifier = "dev"
+}
+
+tasks.named("shadowJar") {
+    from(rootProject.files("LICENSE", "README.md", "CHANGELOG.md"))
+
+    relocate "com.typesafe.config", "dev.aura.bungeechat.shadow.com.typesafe.config"
+    relocate "dev.aura.lib.messagestranslator", "dev.aura.bungeechat.shadow.dev.aura.lib.messagestranslator"
+    // bStats refuses to start when it is not relocated
+    relocate "org.bstats", "dev.aura.bungeechat.shadow.org.bstats"
+}

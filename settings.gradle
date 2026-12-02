@@ -1,4 +1,55 @@
-include "GradleCommon"
-include "BungeeChatApi"
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    // Downloads a JDK 25 when none is installed (into ~/.gradle/jdks)
+    id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+
+    repositories {
+        mavenCentral()
+        maven {
+            name = "AuraDevReleases"
+            url = "https://maven.aura-dev.team/repository/auradev-releases/"
+            content { includeGroupAndSubgroups "dev.aura.lib" }
+        }
+        maven {
+            name = "AuraDevSnapshots"
+            url = "https://maven.aura-dev.team/repository/auradev-snapshots/"
+            content { includeGroupAndSubgroups "dev.aura.lib" }
+        }
+        maven {
+            name = "CodeMC"
+            url = "https://repo.codemc.io/repository/maven-public/"
+            content { includeGroup "org.bstats" }
+        }
+        maven {
+            name = "Lucko"
+            url = "https://repo.lucko.me/"
+            content { includeGroup "net.alpenblock" }
+        }
+        maven {
+            name = "CloudNet"
+            url = "https://repo.cloudnetservice.eu/releases/"
+            content { includeGroupAndSubgroups "de.dytanic" }
+        }
+        maven {
+            name = "JitPack"
+            url = "https://jitpack.io"
+            content { includeGroupAndSubgroups "com.github.CheeseSoftware" }
+        }
+    }
+}
 
 rootProject.name = "BungeeChat"
+
+include "BungeeChatApi"
+include "BungeeChatCommon"
+include "BungeeChatBungee"

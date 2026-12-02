@@ -1,53 +1,141 @@
-apply from: "GradleCommon/common.gradle"
+plugins {
+    alias(libs.plugins.shadow) apply false
+    alias(libs.plugins.spotless) apply false
+}
+
+// =====================================================================
+// Version, build number and build type
+// Same rules as the old GradleCommon:
+//   - exact tag             -> RELEASE   e.g. 2.2.3.310
+//   - commits after the tag -> DEV       e.g. 2.2.4.310-DEV (patch + 1)
+//   - modified work tree    -> SNAPSHOT  e.g. 2.2.4.311-SNAPSHOT
+//   - outside master        -> branch suffix, e.g. 2.2.4.310-feature_x-DEV
+// -PbranchName=..., -Pmajor and -Pminor work as before.
+// =====================================================================
+
+String git(String... args) {
+    return providers.exec {
+        commandLine(["git"] + args.toList())
+        ignoreExitValue = true
+    }.standardOutput.asText.get().trim()
+}
+
+String gitDescription = git("describe", "--tags", "--dirty")
+String buildType = gitDescription.endsWith("dirty") ? "SNAPSHOT" : (gitDescription.contains("-") ? "DEV" : "RELEASE")
+int commitCount = (git("rev-list", "--count", "HEAD") ?: "0") as int
+int buildNum = (buildOffset as int) + commitCount + (buildType == "SNAPSHOT" ? 1 : 0)
+
+String branch = (findProperty("branchName") ?: git("describe", "--all").replaceFirst(".*?/", ""))
+        .toString()
+        .replaceFirst("^refs/(?:heads|tags|pull)/", "")
+        .replaceAll("[/\\\\]", "_")
+
+List<Integer> versionParts = (gitDescription ? gitDescription.replaceAll("^v|-.*", "") : "0.0.0")
+        .tokenize(".").take(3).collect { it as int }
+if (buildType != "RELEASE") {
+    if (hasProperty("major")) versionParts = [versionParts[0] + 1, 0, 0]
+    else if (hasProperty("minor")) versionParts = [versionParts[0], versionParts[1] + 1, 0]
+    else versionParts = [versionParts[0], versionParts[1], versionParts[2] + 1]
+}
+
+String fullVersion = versionParts.join(".") + ".${buildNum}"
+if (branch != "master" && !(branch ==~ /^v\d+\.\d+\.\d+$/)) fullVersion += "-${branch}"
+if (buildType != "RELEASE") fullVersion += "-${buildType}"
+
+ext {
+    bcBuildNum = buildNum.toString()
+    bcBuildType = buildType
+}
 
 allprojects {
-    repositories {
-        mavenCentral()
-        maven {
-            name "luck-repo"
-            url "https://repo.lucko.me"
-        }
-        maven {
-            name "cloudnet-repo"
-            url "https://repo.cloudnetservice.eu/repository/releases"
-        }
-        maven {
-            name "jitpack.io"
-            url "https://jitpack.io"
-        }
-    }
+    group = "dev.aura.bungeechat"
+    version = fullVersion
 }
 
-dependencies {
-    shadow(project(":BungeeChatApi")) {
-        exclude module: "lombok"
+// =====================================================================
+// Conventions shared by all modules
+// =====================================================================
+
+subprojects {
+    apply plugin: "java-library"
+    apply plugin: "jacoco"
+    apply plugin: "com.diffplug.spotless"
+
+    def libs = rootProject.libs
+
+    java {
+        // JDK 25 is required for Velocity 4.x. The other modules target Java 17 (see compileJava).
+        toolchain { languageVersion = JavaLanguageVersion.of(25) }
     }
 
-    compileOnly "net.alpenblock:BungeePerms:${bungeeperms_version}"
-    compileOnly "de.dytanic.cloudnet:cloudnet-api-bridge:${cloudnetapi2_version}"
-    compileOnly "de.dytanic.cloudnet:cloudnet-cloudperms:${cloudnetapi3_version}"
-    compileOnly "de.dytanic.cloudnet:cloudnet-driver:${cloudnetapi3_version}"
-    compileOnly "me.lucko.luckperms:luckperms-api:${luckperms4_version}"
-    compileOnly "net.luckperms:api:${luckperms5_version}"
-    compileOnly "com.github.CheeseSoftware:PowerfulPermsAPI:${powerfulperms_version}"
+    dependencies {
+        compileOnly libs.lombok
+        annotationProcessor libs.lombok
+        compileOnly libs.spotbugs.annotations
 
-    shadowRelocate "com.typesafe:config:${hocon_version}"
-    shadowRelocate("dev.aura.lib.messagestranslator:MessagesTranslator:${messagesTranslator_version}") {
-        transitive = false
+        testCompileOnly libs.lombok
+        testAnnotationProcessor libs.lombok
+        testCompileOnly libs.spotbugs.annotations
+
+        testImplementation libs.junit4
+        testImplementation libs.mockito.core
+        testImplementation libs.powermock.junit4
+        testImplementation libs.powermock.mockito2
     }
 
-    testImplementation "ch.vorburger.mariaDB4j:mariaDB4j:2.5.3"
-    testImplementation "commons-io:commons-io:2.6"
-    testRuntimeOnly "org.mariadb.jdbc:mariadb-java-client:2.4.1"
-    testRuntimeOnly "org.slf4j:slf4j-nop:1.7.30"
-}
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = "UTF-8"
+        options.release = 17
+        options.deprecation = true
+    }
 
-jacocoTestCoverageVerification {
-    violationRules {
-        rule {
-            limit {
-                minimum = 0.4
+    tasks.withType(Jar).configureEach {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        // Sorted order: each directory is written before its content. MessagesTranslator needs it
+        // to copy the language files (FileNotFoundException in lang/builtin otherwise).
+        reproducibleFileOrder = true
+        manifest {
+            attributes(
+                    "Specification-Title": pluginId,
+                    "Specification-Version": "1",
+                    "Specification-Vendor": "Aura Development Team",
+                    "Implementation-Title": pluginName,
+                    "Implementation-Version": project.version,
+                    "Implementation-Vendor": "Aura Development Team"
+            )
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        testLogging {
+            events "failed", "skipped"
+            exceptionFormat = "full"
+        }
+    }
+
+    // Final plugin jar: the Shadow jar repackaged by a standard Jar task.
+    // Shadow 9 writes directories after their content; MessagesTranslator only creates directories
+    // when it reads their entry, so it failed to copy the language files.
+    plugins.withId("com.gradleup.shadow") {
+        def shadowJar = tasks.named("shadowJar", Jar) {
+            archiveClassifier = "shadow"
+            destinationDirectory = layout.buildDirectory.dir("tmp/shadowJar")
+        }
+        def pluginJar = tasks.register("pluginJar", Jar) {
+            group = "build"
+            description = "Builds the plugin jar (shaded, with directory entries before their content)"
+            archiveClassifier = ""
+            from(zipTree(shadowJar.flatMap { it.archiveFile })) {
+                exclude "META-INF/MANIFEST.MF"
             }
+        }
+        tasks.named("assemble") { dependsOn pluginJar }
+    }
+
+    spotless {
+        java {
+            googleJavaFormat()
+            target "src/*/java/**/*.java"
         }
     }
 }

@@ -1,0 +1,107 @@
+description = "Core of BungeeChat"
+
+dependencies {
+    api project(":BungeeChatApi")
+
+    // Bundled (and relocated) in the plugin jars
+    // HOCON is part of this module's public API (Configuration, Module.getModuleSection)
+    api libs.hocon
+    implementation(libs.messagesTranslator) { transitive = false }
+
+    // brigadier 1.0.16-SNAPSHOT (a dependency of bungeecord-protocol 1.16) is no longer published; not needed here
+    compileOnly(libs.bungeecord.api) { exclude group: "net.md-5", module: "brigadier" }
+    testImplementation(libs.bungeecord.api) { exclude group: "net.md-5", module: "brigadier" }
+    implementation libs.bstats.bungeecord
+
+    // Provided by BungeeCord
+    compileOnly libs.guava
+    testImplementation libs.guava
+
+    // Permission hooks: provided by the plugins installed on the proxy.
+    // Not transitive: their own dependencies (Spigot, Vault, Essentials...) are no longer published.
+    [libs.bungeeperms, libs.cloudnet2.bridge, libs.cloudnet3.cloudperms, libs.cloudnet3.driver,
+     libs.luckperms4.api, libs.luckperms5.api, libs.powerfulperms.api].each {
+        compileOnly(it) { transitive = false }
+    }
+
+    testImplementation libs.mariaDB4j
+    testImplementation libs.commons.io
+    testRuntimeOnly libs.mariadb.jdbc
+    testRuntimeOnly libs.slf4j.nop
+}
+
+test {
+    // The tests set global singletons (platform, configuration...).
+    // One JVM per test class.
+    forkEvery = 1
+}
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule { limit { minimum = 0.4 } }
+    }
+}
+check.dependsOn jacocoTestCoverageVerification
+
+// Checks that every language file has all the keys of en_US.lang
+// (taken from GradleCommon; the *.lang.txt reports are written in this folder).
+tasks.register("checkTranslations") {
+    group = "verification"
+    def baseDir = file("src/main/resources/assets/${pluginId}/lang")
+    def reportDir = projectDir
+    onlyIf { new File(baseDir, "en_US.lang").exists() }
+
+    doLast {
+        boolean langsOk = true
+        Boolean useEquals = null
+        Map<String, String> mapEn = new LinkedHashMap<>()
+
+        new File(baseDir, "en_US.lang").eachLine("UTF-8") { line ->
+            if (line.startsWith("#")) return
+            def (key, value) = line.tokenize("=:")
+            if (key == null || key == "inherit" || value == null) return
+            mapEn.put(key.trim(), value.trim())
+            if (useEquals == null) useEquals = line.startsWith(key + "=")
+        }
+
+        baseDir.eachFileMatch(~/.*\.lang$/) { langFile ->
+            if (langFile.name.contains("en_US")) return
+
+            Map<String, String> map = new LinkedHashMap<>()
+            File outFile = new File(reportDir, langFile.name + ".txt")
+            boolean langOk = true
+            StringBuilder report = new StringBuilder("\n// Additional translations:\n")
+
+            langFile.eachLine("UTF-8") { line ->
+                if (line.startsWith("#")) return
+                def (key, value) = line.tokenize("=:")
+                if (key == null || key == "inherit" || value == null) return
+                map.put(key.trim(), value.trim())
+                if (!mapEn.containsKey(key.trim())) {
+                    langOk = false
+                    report.append(line).append("\n")
+                }
+            }
+
+            report.append("\n// Missing translations:\n")
+            mapEn.each { k, v ->
+                if (!map.containsKey(k)) {
+                    report.append(k + (useEquals ? "=" : ": ") + v + "\n")
+                    langOk = false
+                }
+            }
+
+            if (langOk) {
+                outFile.delete()
+            } else {
+                outFile.setText(report.toString(), "UTF-8")
+                println "Lang file ${langFile.name} is not ok!"
+                println "\t-> Created translation report ${outFile}"
+                langsOk = false
+            }
+        }
+
+        if (!langsOk)
+            throw new GradleException("Some language files are not up to date. See log above!")
+    }
+}
