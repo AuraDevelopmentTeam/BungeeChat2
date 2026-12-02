@@ -35,11 +35,10 @@ public class AdvertisingFilter implements BungeeChatFilter {
   public AdvertisingFilter(List<String> whitelisted, boolean noPermissions) {
     this.whitelisted =
         whitelisted.stream()
-            .map(
-                wildcard ->
-                    RegexUtil.parseWildcardToPattern(
-                            wildcard, Pattern.CASE_INSENSITIVE, true, false, false, false)
-                        .asPredicate())
+            .map(wildcard ->
+                RegexUtil.parseWildcardToPattern(
+                        wildcard, Pattern.CASE_INSENSITIVE, true, false, false, false)
+                    .asPredicate())
             .reduce(Predicate::or)
             .orElse(x -> false);
     this.noPermissions = noPermissions;

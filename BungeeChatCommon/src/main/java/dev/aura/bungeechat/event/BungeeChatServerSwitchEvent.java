@@ -24,6 +24,7 @@ public class BungeeChatServerSwitchEvent extends Event {
 
   /** Player whom the server is for. */
   private final ProxiedPlayer player;
+
   /** Server the player is switch from. */
   private final ServerInfo from;
 

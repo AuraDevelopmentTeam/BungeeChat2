@@ -37,10 +37,9 @@ public class AccountManager {
     } else {
       // If there are several, we need to make sure the full name or UUID matches
       return accounts.stream()
-          .filter(
-              account ->
-                  name.equalsIgnoreCase(account.getName())
-                      || name.equalsIgnoreCase(account.getUniqueId().toString()))
+          .filter(account ->
+              name.equalsIgnoreCase(account.getName())
+                  || name.equalsIgnoreCase(account.getUniqueId().toString()))
           .findFirst();
     }
   }
@@ -59,10 +58,9 @@ public class AccountManager {
     final String lowercasePartialName = partialName.toLowerCase();
 
     return accounts.values().stream()
-        .filter(
-            account ->
-                account.getName().toLowerCase().startsWith(lowercasePartialName)
-                    || account.getUniqueId().toString().startsWith(lowercasePartialName))
+        .filter(account ->
+            account.getName().toLowerCase().startsWith(lowercasePartialName)
+                || account.getUniqueId().toString().startsWith(lowercasePartialName))
         .collect(Collectors.toList());
   }
 

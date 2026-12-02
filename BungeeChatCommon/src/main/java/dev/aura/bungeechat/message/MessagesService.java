@@ -356,10 +356,9 @@ public class MessagesService {
 
     AccountManager.getPlayerAccounts().stream()
         .filter(playerFiler)
-        .forEach(
-            account ->
-                MessagesService.sendMessage(
-                    BungeecordAccountManager.getCommandSender(account).get(), finalMessage));
+        .forEach(account ->
+            MessagesService.sendMessage(
+                BungeecordAccountManager.getCommandSender(account).get(), finalMessage));
   }
 
   public static Predicate<BungeeChatAccount> getServerListPredicate(Config section) {

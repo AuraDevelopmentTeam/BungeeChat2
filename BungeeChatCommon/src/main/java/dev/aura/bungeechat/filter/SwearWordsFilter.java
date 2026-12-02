@@ -23,15 +23,14 @@ public class SwearWordsFilter implements BungeeChatFilter {
       boolean ignoreDuplicateLetters) {
     this.swearWords =
         swearWords.stream()
-            .map(
-                word ->
-                    RegexUtil.parseWildcardToPattern(
-                        word,
-                        Pattern.CASE_INSENSITIVE,
-                        freeMatching,
-                        leetSpeak,
-                        ignoreSpaces,
-                        ignoreDuplicateLetters))
+            .map(word ->
+                RegexUtil.parseWildcardToPattern(
+                    word,
+                    Pattern.CASE_INSENSITIVE,
+                    freeMatching,
+                    leetSpeak,
+                    ignoreSpaces,
+                    ignoreDuplicateLetters))
             .collect(Collectors.toList());
     this.replacement = replacement;
   }

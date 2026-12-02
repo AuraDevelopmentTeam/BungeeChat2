@@ -77,11 +77,10 @@ public class BungeecordAccountManager extends AccountManager implements Listener
   public static void unloadAccount(UUID uuid) {
     Optional<BungeeChatAccount> account = getAccount(uuid);
 
-    account.ifPresent(
-        acc -> {
-          unloadAccount(acc);
-          newPlayers.remove(acc.getUniqueId());
-        });
+    account.ifPresent(acc -> {
+      unloadAccount(acc);
+      newPlayers.remove(acc.getUniqueId());
+    });
   }
 
   public static void unloadAccount(BungeeChatAccount account) {

@@ -245,11 +245,10 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
       LoggerHelper.info(ChatColor.YELLOW + "Modules:");
 
       ModuleManager.getAvailableModulesStream()
-          .map(
-              module -> {
-                if (module.isEnabled()) return "\t" + ChatColor.GREEN + "On  - " + module.getName();
-                else return "\t" + ChatColor.RED + "Off - " + module.getName();
-              })
+          .map(module -> {
+            if (module.isEnabled()) return "\t" + ChatColor.GREEN + "On  - " + module.getName();
+            else return "\t" + ChatColor.RED + "Off - " + module.getName();
+          })
           .forEachOrdered(LoggerHelper::info);
     } else {
       LoggerHelper.info(

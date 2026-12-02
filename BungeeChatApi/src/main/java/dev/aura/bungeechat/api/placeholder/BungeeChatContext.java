@@ -23,24 +23,28 @@ public class BungeeChatContext {
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_SENDER = BungeeChatContext::hasSender;
+
   /**
    * Predefined Predicate to check if a context has a target.
    *
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_TARGET = BungeeChatContext::hasTarget;
+
   /**
    * Predefined Predicate to check if a context has a message.
    *
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_MESSAGE = BungeeChatContext::hasMessage;
+
   /**
    * Predefined Predicate to check if a context has a channel.
    *
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_CHANNEL = BungeeChatContext::hasChannel;
+
   /**
    * Predefined Predicate to check if a context has a server.
    *
@@ -54,24 +58,28 @@ public class BungeeChatContext {
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_NO_SENDER = HAS_SENDER.negate();
+
   /**
    * Predefined Predicate to check if a context does not have a target.
    *
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_NO_TARGET = HAS_TARGET.negate();
+
   /**
    * Predefined Predicate to check if a context does not have a message.
    *
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_NO_MESSAGE = HAS_MESSAGE.negate();
+
   /**
    * Predefined Predicate to check if a context does not have a channel.
    *
    * @see BungeeChatContext#require(Predicate...)
    */
   public static final Predicate<BungeeChatContext> HAS_NO_CHANNEL = HAS_CHANNEL.negate();
+
   /**
    * Predefined Predicate to check if a context does not have a server.
    *

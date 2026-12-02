@@ -270,7 +270,7 @@ public class Configuration implements Config {
       case "11.7":
         LoggerHelper.info("Performing config migration 11.7 -> 11.8 ...");
 
-        // Only added PrefixSuffixSettings.forceEnable
+      // Only added PrefixSuffixSettings.forceEnable
 
       default:
         // Unknown Version or old version

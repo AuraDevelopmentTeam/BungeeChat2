@@ -103,9 +103,8 @@ public class CommandTabCompleteListenerTest {
     final BaseCommand commandHandler = Mockito.mock(BaseCommand.class, Mockito.RETURNS_SMART_NULLS);
 
     Mockito.when(commandHandler.tabComplete(Mockito.any(), Mockito.any()))
-        .then(
-            invocation ->
-                tabCompletion.tabComplete(invocation.getArgument(0), invocation.getArgument(1)));
+        .then(invocation ->
+            tabCompletion.tabComplete(invocation.getArgument(0), invocation.getArgument(1)));
     Mockito.when(commandHandler.hasPermission(Mockito.any())).thenReturn(true);
 
     commands.put(command, commandHandler);

@@ -60,16 +60,15 @@ public class BungeecordModuleManager extends ModuleManager {
       localModules =
           Arrays.stream(BungeecordModuleManager.class.getDeclaredFields())
               .filter(field -> BungeeChatModule.class.isAssignableFrom(field.getType()))
-              .map(
-                  field -> {
-                    try {
-                      return (BungeeChatModule) field.get(null);
-                    } catch (IllegalArgumentException | IllegalAccessException e) {
-                      e.printStackTrace();
+              .map(field -> {
+                try {
+                  return (BungeeChatModule) field.get(null);
+                } catch (IllegalArgumentException | IllegalAccessException e) {
+                  e.printStackTrace();
 
-                      return null;
-                    }
-                  })
+                  return null;
+                }
+              })
               .collect(Collectors.toList());
     }
 
