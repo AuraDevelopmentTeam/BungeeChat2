@@ -7,7 +7,10 @@ base {
 }
 
 dependencies {
-    // The plugin itself is in the common module for now
+    // brigadier 1.0.16-SNAPSHOT (a dependency of bungeecord-protocol 1.16) is no longer published; not needed here
+    compileOnly(libs.bungeecord.api) { exclude group: "net.md-5", module: "brigadier" }
+
+    // The plugin itself is still in the common module
     implementation project(":BungeeChatApi")
     implementation project(":BungeeChatCommon")
 }
