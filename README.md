@@ -14,6 +14,7 @@ A new way to send private, global or help messages and to do much more with chat
 ## Table of Contents
 
 - [Downloads](#downloads)
+- [Velocity](#velocity)
 - [Wiki](#wiki)
 - [Issue Reporting](#issue-reporting)
 - [Feature Requests](#feature-requests)
@@ -34,6 +35,23 @@ You can download all builds from:
 - Maven:
   - Releases: https://maven.aura-dev.team/repository/auradev-releases/
   - Snapshots: https://maven.aura-dev.team/repository/auradev-snapshots/
+
+## Velocity
+
+BungeeChat runs on BungeeCord and on Velocity 4.x (Java 25) from the same code base, with the same
+permissions (`bungeechat.*`) and the same `plugins/BungeeChat/config.conf`.
+
+Since Minecraft 1.19.1 chat messages are signed. Velocity disconnects players whose signed chat
+messages or signed commands are cancelled by a proxy plugin, which BungeeChat needs for chat
+channels (`/global` or `/staffchat` without a message), chat symbols, proxy handled local chat,
+muting and chat lock. Install [SignedVelocity](https://modrinth.com/plugin/signedvelocity) on the
+proxy **and** on every backend server to get the same behavior as on BungeeCord. Without it:
+
+- every command works (`/global <message>`, `/msg`, `/helpop`, ...)
+- the chat of 1.19.1+ players is left to the backend servers, and switching channels is refused
+- commands with signed arguments (like `/me`) can't be blocked for muted players
+
+BungeeChat logs a warning at startup while SignedVelocity is missing.
 
 ## Wiki
 
@@ -72,12 +90,21 @@ So you want to add support or even develop an add-on for our plugin? You can eas
 ## Setting up a Workspace/Compiling from Source
 
 * Clone:  
-  Clone the repository like this: `git clone --recursive https://github.com/AuraDevelopmentTeam/BungeeChat2.git`
+  Clone the repository like this: `git clone https://github.com/AuraDevelopmentTeam/BungeeChat2.git`
+* Requirements:  
+  Any Java 17+ runtime to start [gradle]. A JDK 25 is downloaded automatically if none is installed.
 * IDE-Setup:  
-  Run [gradle] in the repository root: `./gradlew installLombok <eclipse|idea>`
+  Import the repository root as a Gradle project (IntelliJ IDEA, Eclipse, VS Code). Enable annotation
+  processing for Lombok.
 * Build:  
-  Run [gradle] in the repository root: `./gradlew build`. The build will be in `build/libs`
-* If obscure Gradle issues are found, try running `./gradlew cleanCache clean`
+  Run [gradle] in the repository root: `./gradlew build`. The plugins will be in:
+  * `BungeeChatBungee/build/libs/BungeeChat-Bungee-<version>.jar` (BungeeCord)
+  * `BungeeChatVelocity/build/libs/BungeeChat-Velocity-<version>.jar` (Velocity 4.x)
+* Modules:  
+  * `BungeeChatApi`: public API for add-ons
+  * `BungeeChatCommon`: platform-independent core
+  * `BungeeChatBungee`: BungeeCord plugin
+  * `BungeeChatVelocity`: Velocity plugin
 
 ## Development builds
 
