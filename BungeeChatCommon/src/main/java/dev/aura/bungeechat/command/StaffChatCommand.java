@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.ChannelType;
 import dev.aura.bungeechat.message.Messages;
@@ -23,7 +23,7 @@ public class StaffChatCommand extends BaseCommand {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_STAFFCHAT)) return;
 
     if (args.length == 0) {
-      BungeeChatAccount player = BungeecordAccountManager.getAccount(sender).get();
+      BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
 
       if (player.getChannelType() == ChannelType.STAFF) {
         ChannelType defaultChannelType = player.getDefaultChannelType();

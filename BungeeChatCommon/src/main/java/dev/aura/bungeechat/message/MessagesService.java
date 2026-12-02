@@ -1,7 +1,7 @@
 package dev.aura.bungeechat.message;
 
 import com.typesafe.config.Config;
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.ChannelType;
@@ -11,7 +11,7 @@ import dev.aura.bungeechat.api.module.ModuleManager;
 import dev.aura.bungeechat.api.placeholder.BungeeChatContext;
 import dev.aura.bungeechat.api.placeholder.InvalidContextError;
 import dev.aura.bungeechat.chatlog.ChatLoggingManager;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.IgnoringModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
@@ -46,10 +46,10 @@ public class MessagesService {
     Optional<BungeeChatAccount> account = context.getSender();
     BungeeChatAccount senderAccount = account.get();
     BungeeChatAccount targetAccount = context.getTarget().get();
-    CommandSender sender = BungeecordAccountManager.getCommandSender(senderAccount).get();
-    CommandSender target = BungeecordAccountManager.getCommandSender(targetAccount).get();
+    CommandSender sender = BungeeChatAccountManager.getCommandSender(senderAccount).get();
+    CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount).get();
     boolean filterPrivateMessages =
-        BungeecordModuleManager.MESSENGER_MODULE
+        BungeeChatModuleManager.MESSENGER_MODULE
             .getModuleSection()
             .getBoolean("filterPrivateMessages");
 
@@ -71,7 +71,7 @@ public class MessagesService {
               .get();
       MessagesService.sendMessage(target, messageTarget);
 
-      if (ModuleManager.isModuleActive(BungeecordModuleManager.SPY_MODULE)
+      if (ModuleManager.isModuleActive(BungeeChatModuleManager.SPY_MODULE)
           && !PermissionManager.hasPermission(account.get(), Permission.COMMAND_SOCIALSPY_EXEMPT)) {
         String socialSpyMessage =
             preProcessMessage(context, account, Format.SOCIAL_SPY, false).get();
@@ -85,7 +85,7 @@ public class MessagesService {
       }
     }
 
-    if (BungeecordModuleManager.CHAT_LOGGING_MODULE
+    if (BungeeChatModuleManager.CHAT_LOGGING_MODULE
         .getModuleSection()
         .getBoolean("privateMessages")) {
       ChatLoggingManager.logMessage("PM to " + targetAccount.getName(), context);
@@ -155,7 +155,7 @@ public class MessagesService {
 
     ChatLoggingManager.logMessage(ChannelType.LOCAL, context);
 
-    if (ModuleManager.isModuleActive(BungeecordModuleManager.SPY_MODULE)) {
+    if (ModuleManager.isModuleActive(BungeeChatModuleManager.SPY_MODULE)) {
       String localSpyMessage = preProcessMessage(context, account, Format.LOCAL_SPY, false).get();
       Predicate<BungeeChatAccount> isNotLocal = isLocal.negate();
 
@@ -174,7 +174,7 @@ public class MessagesService {
 
     ChatLoggingManager.logMessage(ChannelType.LOCAL, context);
 
-    if (ModuleManager.isModuleActive(BungeecordModuleManager.SPY_MODULE)
+    if (ModuleManager.isModuleActive(BungeeChatModuleManager.SPY_MODULE)
         && !PermissionManager.hasPermission(account.get(), Permission.COMMAND_LOCALSPY_EXEMPT)) {
       String localSpyMessage = preProcessMessage(context, account, Format.LOCAL_SPY, false).get();
       Predicate<BungeeChatAccount> isNotLocal = isLocal.negate();
@@ -320,7 +320,7 @@ public class MessagesService {
     context.require(BungeeChatContext.HAS_MESSAGE);
 
     BungeeChatAccount playerAccount = account.get();
-    CommandSender player = BungeecordAccountManager.getCommandSender(playerAccount).get();
+    CommandSender player = BungeeChatAccountManager.getCommandSender(playerAccount).get();
     String message = PlaceHolderUtil.transformAltColorCodes(context.getMessage().get(), account);
 
     if (runFilters) {
@@ -358,7 +358,7 @@ public class MessagesService {
         .filter(playerFiler)
         .forEach(account ->
             MessagesService.sendMessage(
-                BungeecordAccountManager.getCommandSender(account).get(), finalMessage));
+                BungeeChatAccountManager.getCommandSender(account).get(), finalMessage));
   }
 
   public static Predicate<BungeeChatAccount> getServerListPredicate(Config section) {
@@ -373,7 +373,7 @@ public class MessagesService {
 
   public static Predicate<BungeeChatAccount> getGlobalPredicate() {
     return getServerListPredicate(
-        BungeecordModuleManager.GLOBAL_CHAT_MODULE.getModuleSection().getConfig("serverList"));
+        BungeeChatModuleManager.GLOBAL_CHAT_MODULE.getModuleSection().getConfig("serverList"));
   }
 
   public static Predicate<BungeeChatAccount> getServerPredicate(List<String> servers) {
@@ -400,9 +400,9 @@ public class MessagesService {
 
   public static Predicate<BungeeChatAccount> getLocalPredicate() {
     final Config serverList =
-        BungeecordModuleManager.LOCAL_CHAT_MODULE.getModuleSection().getConfig("serverList");
+        BungeeChatModuleManager.LOCAL_CHAT_MODULE.getModuleSection().getConfig("serverList");
     final Config passThruServerList =
-        BungeecordModuleManager.LOCAL_CHAT_MODULE
+        BungeeChatModuleManager.LOCAL_CHAT_MODULE
             .getModuleSection()
             .getConfig("passThruServerList");
 
@@ -432,7 +432,7 @@ public class MessagesService {
   }
 
   public static Predicate<BungeeChatAccount> getNotIgnoredPredicate(BungeeChatAccount sender) {
-    final IgnoringModule ignoringModule = BungeecordModuleManager.IGNORING_MODULE;
+    final IgnoringModule ignoringModule = BungeeChatModuleManager.IGNORING_MODULE;
 
     return (ignoringModule.isEnabled()
             && ignoringModule.getModuleSection().getBoolean("ignoreChatMessages")

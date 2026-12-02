@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
@@ -41,7 +41,7 @@ public class IgnoreCommand extends BaseCommand {
       return;
     }
 
-    BungeeChatAccount player = BungeecordAccountManager.getAccount(sender).get();
+    BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
 
     if (args[0].equalsIgnoreCase("list")) {
       List<Optional<BungeeChatAccount>> ignored =
@@ -76,7 +76,7 @@ public class IgnoreCommand extends BaseCommand {
         return;
       }
 
-      CommandSender target = BungeecordAccountManager.getCommandSender(targetAccount.get()).get();
+      CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
       if (target == sender) {
         MessagesService.sendMessage(sender, Messages.IGNORE_YOURSELF.get());
@@ -106,7 +106,7 @@ public class IgnoreCommand extends BaseCommand {
         return;
       }
 
-      CommandSender target = BungeecordAccountManager.getCommandSender(targetAccount.get()).get();
+      CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
       if (target == sender) {
         MessagesService.sendMessage(sender, Messages.UNIGNORE_YOURSELF.get());
@@ -135,9 +135,9 @@ public class IgnoreCommand extends BaseCommand {
           .filter(completion -> completion.startsWith(param1))
           .collect(Collectors.toList());
     } else if ((args.length == 2) && ("add".equals(param1) || "remove".equals(param1))) {
-      final BungeeChatAccount senderAccount = BungeecordAccountManager.getAccount(sender).get();
+      final BungeeChatAccount senderAccount = BungeeChatAccountManager.getAccount(sender).get();
 
-      return BungeecordAccountManager.getAccountsForPartialName(args[1], sender).stream()
+      return BungeeChatAccountManager.getAccountsForPartialName(args[1], sender).stream()
           .filter(account -> !senderAccount.equals(account))
           .map(BungeeChatAccount::getName)
           .collect(Collectors.toList());

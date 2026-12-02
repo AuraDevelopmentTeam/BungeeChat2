@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
@@ -39,7 +39,7 @@ public class MessageCommand extends BaseCommand {
         return;
       }
 
-      CommandSender target = BungeecordAccountManager.getCommandSender(targetAccount.get()).get();
+      CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
       if (target == sender) {
         MessagesService.sendMessage(sender, Messages.MESSAGE_YOURSELF.get());
@@ -61,9 +61,9 @@ public class MessageCommand extends BaseCommand {
   @Override
   public Collection<String> tabComplete(CommandSender sender, String[] args) {
     if (args.length == 1) {
-      final BungeeChatAccount senderAccount = BungeecordAccountManager.getAccount(sender).get();
+      final BungeeChatAccount senderAccount = BungeeChatAccountManager.getAccount(sender).get();
 
-      return BungeecordAccountManager.getAccountsForPartialName(args[0], sender).stream()
+      return BungeeChatAccountManager.getAccountsForPartialName(args[0], sender).stream()
           .filter(account -> !senderAccount.equals(account))
           .map(BungeeChatAccount::getName)
           .collect(Collectors.toList());

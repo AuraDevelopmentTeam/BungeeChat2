@@ -2,7 +2,7 @@ package dev.aura.bungeechat.account;
 
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.ChannelType;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
 import dev.aura.bungeechat.util.DummyPlayer;
@@ -37,7 +37,7 @@ public class Account implements BungeeChatAccount {
   @Getter(lazy = true)
   private final ProxiedPlayer proxiedPlayer =
       (ProxiedPlayer)
-          BungeecordAccountManager.getCommandSender(this).orElseGet(() -> new DummyPlayer(uuid));
+          BungeeChatAccountManager.getCommandSender(this).orElseGet(() -> new DummyPlayer(uuid));
 
   private ChannelType channelType;
   private boolean vanished;
@@ -108,7 +108,7 @@ public class Account implements BungeeChatAccount {
 
   @Override
   public boolean isVanished() {
-    return vanished && BungeecordModuleManager.VANISHER_MODULE.isEnabled();
+    return vanished && BungeeChatModuleManager.VANISHER_MODULE.isEnabled();
   }
 
   @Override
@@ -136,7 +136,7 @@ public class Account implements BungeeChatAccount {
 
   @Override
   public BlockingQueue<UUID> getIgnored() {
-    return BungeecordModuleManager.IGNORING_MODULE.isEnabled()
+    return BungeeChatModuleManager.IGNORING_MODULE.isEnabled()
         ? ignored
         : new LinkedBlockingQueue<>();
   }

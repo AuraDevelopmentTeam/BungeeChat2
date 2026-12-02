@@ -7,7 +7,7 @@ import dev.aura.bungeechat.api.module.ModuleManager;
 import dev.aura.bungeechat.api.utils.ChatUtils;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
@@ -21,8 +21,8 @@ public class ChannelTypeCorrectorListener implements Listener {
   public void onPlayerChat(ChatEvent e) {
     if (e.isCancelled()) return;
     if (ChatUtils.isCommand(e.getMessage())) return;
-    if (!BungeecordModuleManager.GLOBAL_CHAT_MODULE.isEnabled()
-        && !BungeecordModuleManager.LOCAL_CHAT_MODULE.isEnabled()) return;
+    if (!BungeeChatModuleManager.GLOBAL_CHAT_MODULE.isEnabled()
+        && !BungeeChatModuleManager.LOCAL_CHAT_MODULE.isEnabled()) return;
     if (!(e.getSender() instanceof ProxiedPlayer)) return;
 
     ProxiedPlayer sender = (ProxiedPlayer) e.getSender();
@@ -30,13 +30,13 @@ public class ChannelTypeCorrectorListener implements Listener {
     ChannelType channel = player.getChannelType();
 
     if (((channel == ChannelType.GLOBAL)
-            && (!ModuleManager.isModuleActive(BungeecordModuleManager.GLOBAL_CHAT_MODULE)
+            && (!ModuleManager.isModuleActive(BungeeChatModuleManager.GLOBAL_CHAT_MODULE)
                 || !PermissionManager.hasPermission(sender, Permission.COMMAND_GLOBAL)))
         || ((channel == ChannelType.LOCAL)
-            && (!ModuleManager.isModuleActive(BungeecordModuleManager.LOCAL_CHAT_MODULE)
+            && (!ModuleManager.isModuleActive(BungeeChatModuleManager.LOCAL_CHAT_MODULE)
                 || !PermissionManager.hasPermission(sender, Permission.COMMAND_LOCAL)))
         || ((channel == ChannelType.STAFF)
-            && (!ModuleManager.isModuleActive(BungeecordModuleManager.STAFF_CHAT_MODULE)
+            && (!ModuleManager.isModuleActive(BungeeChatModuleManager.STAFF_CHAT_MODULE)
                 || !PermissionManager.hasPermission(sender, Permission.COMMAND_STAFFCHAT)))) {
       e.setCancelled(true);
 

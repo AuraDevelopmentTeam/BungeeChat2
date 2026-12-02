@@ -7,7 +7,7 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-public class BungeecordModuleManagerTest {
+public class BungeeChatModuleManagerTest {
   @BeforeClass
   public static void initBungeeChat() {
     TestHelper.initBungeeChat();
@@ -20,7 +20,7 @@ public class BungeecordModuleManagerTest {
 
   @Test
   public void modulesEnableAndDisableTest() {
-    BungeecordModuleManager.registerPluginModules();
+    BungeeChatModuleManager.registerPluginModules();
     ModuleManager.enableModules();
     ModuleManager.disableModules();
   }

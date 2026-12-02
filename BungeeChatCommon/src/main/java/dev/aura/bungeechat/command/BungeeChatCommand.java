@@ -1,13 +1,13 @@
 package dev.aura.bungeechat.command;
 
 import dev.aura.bungeechat.BungeeChat;
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.BungeeChatApi;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
 import dev.aura.bungeechat.util.LoggerHelper;
@@ -66,7 +66,7 @@ public class BungeeChatCommand extends BaseCommand {
             MessagesService.sendMessage(sender, Messages.PLAYER_NOT_FOUND.get());
           } else {
             CommandSender target =
-                BungeecordAccountManager.getCommandSender(targetAccount.get()).get();
+                BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
             if (args.length < 3) {
               targetAccount.get().setStoredPrefix(Optional.empty());
@@ -96,7 +96,7 @@ public class BungeeChatCommand extends BaseCommand {
             MessagesService.sendMessage(sender, Messages.PLAYER_NOT_FOUND.get());
           } else {
             CommandSender target =
-                BungeecordAccountManager.getCommandSender(targetAccount.get()).get();
+                BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
             if (args.length < 3) {
               targetAccount.get().setStoredSuffix(Optional.empty());
@@ -121,7 +121,7 @@ public class BungeeChatCommand extends BaseCommand {
                 + ChatColor.GRAY
                 + "Active Modules: "
                 + ChatColor.GREEN
-                + BungeecordModuleManager.getActiveModuleString());
+                + BungeeChatModuleManager.getActiveModuleString());
         return;
       }
     }
@@ -150,7 +150,7 @@ public class BungeeChatCommand extends BaseCommand {
           .filter(completion -> completion.startsWith(param1))
           .collect(Collectors.toList());
     } else if ((args.length == 2) && ("setprefix".equals(param1) || "setsuffix".equals(param1))) {
-      return BungeecordAccountManager.getAccountsForPartialName(args[1], sender).stream()
+      return BungeeChatAccountManager.getAccountsForPartialName(args[1], sender).stream()
           .map(BungeeChatAccount::getName)
           .collect(Collectors.toList());
     }

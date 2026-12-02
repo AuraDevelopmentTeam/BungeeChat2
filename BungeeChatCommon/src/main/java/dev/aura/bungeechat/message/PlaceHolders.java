@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.message;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.AccountType;
 import dev.aura.bungeechat.api.hook.HookManager;
@@ -220,7 +220,7 @@ public class PlaceHolders {
     if (player.getAccountType() == AccountType.CONSOLE) return getTotalPlayerCount();
 
     ProxiedPlayer nativePlayer =
-        (ProxiedPlayer) BungeecordAccountManager.getCommandSender(player).get();
+        (ProxiedPlayer) BungeeChatAccountManager.getCommandSender(player).get();
 
     return Integer.toString(nativePlayer.getServer().getInfo().getPlayers().size());
   }

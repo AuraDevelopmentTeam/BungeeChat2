@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.AccountType;
@@ -50,7 +50,7 @@ public class MuteCommand extends BaseCommand {
   @Override
   public Collection<String> tabComplete(CommandSender sender, String[] args) {
     if (args.length == 1) {
-      return BungeecordAccountManager.getAccountsForPartialName(args[0], sender).stream()
+      return BungeeChatAccountManager.getAccountsForPartialName(args[0], sender).stream()
           .filter(account -> account.getAccountType() == AccountType.PLAYER)
           .map(BungeeChatAccount::getName)
           .collect(Collectors.toList());

@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import net.md_5.bungee.api.ChatColor;
 
-public class BungeecordModuleManager extends ModuleManager {
+public class BungeeChatModuleManager extends ModuleManager {
   // PermissionHookModules
   public static final BungeePermsModule BUNGEE_PERMS_MODULE = new BungeePermsModule();
   public static final CloudNetPerms2Module CLOUD_NET_PERMS2_MODULE = new CloudNetPerms2Module();
@@ -58,7 +58,7 @@ public class BungeecordModuleManager extends ModuleManager {
   public static List<BungeeChatModule> getLocalModules() {
     if (localModules == null) {
       localModules =
-          Arrays.stream(BungeecordModuleManager.class.getDeclaredFields())
+          Arrays.stream(BungeeChatModuleManager.class.getDeclaredFields())
               .filter(field -> BungeeChatModule.class.isAssignableFrom(field.getType()))
               .map(field -> {
                 try {

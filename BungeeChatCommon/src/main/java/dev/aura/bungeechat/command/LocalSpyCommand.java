@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
@@ -24,7 +24,7 @@ public class LocalSpyCommand extends BaseCommand {
       if (!(sender instanceof ProxiedPlayer)) {
         MessagesService.sendMessage(sender, Messages.NOT_A_PLAYER.get());
       } else {
-        BungeeChatAccount player = BungeecordAccountManager.getAccount(sender).get();
+        BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
         player.toggleLocalSpy();
 
         if (player.hasLocalSpyEnabled()) {

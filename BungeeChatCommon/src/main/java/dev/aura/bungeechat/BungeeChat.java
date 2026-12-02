@@ -5,7 +5,7 @@ import com.google.common.collect.ImmutableMap;
 import com.typesafe.config.Config;
 import dev.aura.bungeechat.account.AccountFileStorage;
 import dev.aura.bungeechat.account.AccountSQLStorage;
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.BungeeChatApi;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.enums.ChannelType;
@@ -26,7 +26,7 @@ import dev.aura.bungeechat.listener.CommandTabCompleteListener;
 import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.message.PlaceHolderUtil;
 import dev.aura.bungeechat.message.PlaceHolders;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.util.LoggerHelper;
 import dev.aura.bungeechat.util.MapUtils;
 import dev.aura.bungeechat.util.ServerNameUtil;
@@ -66,7 +66,7 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
   private File configDir;
   private File langDir;
   private BungeeChatCommand bungeeChatCommand;
-  private BungeecordAccountManager bungeecordAccountManager;
+  private BungeeChatAccountManager bungeecordAccountManager;
   private ChannelTypeCorrectorListener channelTypeCorrectorListener;
   private BungeeChatEventsListener bungeeChatEventsListener;
   private CommandTabCompleteListener commandTabCompleteListener;
@@ -127,7 +127,7 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
     }
 
     bungeeChatCommand = new BungeeChatCommand();
-    bungeecordAccountManager = new BungeecordAccountManager();
+    bungeecordAccountManager = new BungeeChatAccountManager();
     channelTypeCorrectorListener = new ChannelTypeCorrectorListener();
     bungeeChatEventsListener = new BungeeChatEventsListener();
     commandTabCompleteListener = new CommandTabCompleteListener();
@@ -142,7 +142,7 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
 
     Config prefixDefaults = Configuration.get().getConfig("PrefixSuffixSettings");
 
-    BungeecordModuleManager.registerPluginModules();
+    BungeeChatModuleManager.registerPluginModules();
     ModuleManager.enableModules();
     HookManager.addHook(storedDataHookName, new StoredDataHook());
     HookManager.addHook(
@@ -255,7 +255,7 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
           ChatColor.YELLOW
               + "Modules: "
               + ChatColor.GREEN
-              + BungeecordModuleManager.getActiveModuleString());
+              + BungeeChatModuleManager.getActiveModuleString());
     }
 
     if (size != StartupBannerSize.SHORT) {
@@ -285,7 +285,7 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
     return Arrays.stream(people)
         .collect(
             Collectors.joining(
-                BungeecordModuleManager.MODULE_CONCATENATOR,
+                BungeeChatModuleManager.MODULE_CONCATENATOR,
                 ChatColor.YELLOW + name + ": " + ChatColor.GREEN,
                 ""));
   }

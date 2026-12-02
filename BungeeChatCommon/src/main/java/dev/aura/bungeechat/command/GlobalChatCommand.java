@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.AccountType;
 import dev.aura.bungeechat.api.enums.ChannelType;
@@ -24,7 +24,7 @@ public class GlobalChatCommand extends BaseCommand {
   public void execute(CommandSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_GLOBAL)) return;
 
-    BungeeChatAccount account = BungeecordAccountManager.getAccount(sender).get();
+    BungeeChatAccount account = BungeeChatAccountManager.getAccount(sender).get();
 
     if (!MessagesService.getGlobalPredicate().test(account)
         && (account.getAccountType() == AccountType.PLAYER)) {
@@ -40,7 +40,7 @@ public class GlobalChatCommand extends BaseCommand {
       }
 
       if (PermissionManager.hasPermission(sender, Permission.COMMAND_GLOBAL_TOGGLE)) {
-        BungeeChatAccount player = BungeecordAccountManager.getAccount(sender).get();
+        BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
 
         if (player.getChannelType() == ChannelType.GLOBAL) {
           ChannelType defaultChannelType = player.getDefaultChannelType();

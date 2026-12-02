@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.hook.metrics;
 
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.bstats.bungeecord.Metrics.SimpleBarChart;
@@ -15,7 +15,7 @@ public class ModuleData extends SimpleBarChart {
 
     sortedMap.put("Servers", 1);
 
-    BungeecordModuleManager.getLocalModules()
+    BungeeChatModuleManager.getLocalModules()
         .forEach(module -> sortedMap.put(module.getName(), module.isEnabled() ? 1 : 0));
 
     return sortedMap;

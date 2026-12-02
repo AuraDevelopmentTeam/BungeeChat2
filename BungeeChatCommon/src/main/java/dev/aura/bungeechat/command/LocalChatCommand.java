@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.AccountType;
 import dev.aura.bungeechat.api.enums.ChannelType;
@@ -29,7 +29,7 @@ public class LocalChatCommand extends BaseCommand {
 
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_LOCAL)) return;
 
-    BungeeChatAccount account = BungeecordAccountManager.getAccount(sender).get();
+    BungeeChatAccount account = BungeeChatAccountManager.getAccount(sender).get();
 
     if (!MessagesService.getLocalPredicate().test(account)
         && (account.getAccountType() == AccountType.PLAYER)) {
@@ -39,7 +39,7 @@ public class LocalChatCommand extends BaseCommand {
 
     if (args.length < 1) {
       if (PermissionManager.hasPermission(sender, Permission.COMMAND_LOCAL_TOGGLE)) {
-        BungeeChatAccount player = BungeecordAccountManager.getAccount(sender).get();
+        BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
 
         if (player.getChannelType() == ChannelType.LOCAL) {
           ChannelType defaultChannelType = player.getDefaultChannelType();

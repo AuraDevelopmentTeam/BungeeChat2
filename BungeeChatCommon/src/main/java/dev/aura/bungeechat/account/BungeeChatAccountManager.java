@@ -24,7 +24,7 @@ import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.event.EventHandler;
 import net.md_5.bungee.event.EventPriority;
 
-public class BungeecordAccountManager extends AccountManager implements Listener {
+public class BungeeChatAccountManager extends AccountManager implements Listener {
   private static final ConcurrentMap<UUID, CommandSender> nativeObjects = new ConcurrentHashMap<>();
   private static final List<UUID> newPlayers = new LinkedList<>();
 

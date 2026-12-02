@@ -1,10 +1,10 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.ChatLockModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
@@ -34,14 +34,14 @@ public class ChatLockCommand extends BaseCommand {
     // The permission check sends the no permission message
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_CHAT_LOCK)) return;
 
-    BungeeChatAccount player = BungeecordAccountManager.getAccount(sender).get();
+    BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
 
     if ((args.length < 1) || (args.length > 2)) {
       MessagesService.sendMessage(sender, Messages.INCORRECT_USAGE.get(player, USAGE));
       return;
     }
 
-    final ChatLockModule chatLock = BungeecordModuleManager.CHAT_LOCK_MODULE;
+    final ChatLockModule chatLock = BungeeChatModuleManager.CHAT_LOCK_MODULE;
     final boolean clear = (args.length >= 2) && args[args.length - 1].equalsIgnoreCase("clear");
     final int emptyLines = clear ? chatLock.getModuleSection().getInt("emptyLinesOnClear") : 0;
 

@@ -1,10 +1,10 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.ClearChatModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
@@ -41,8 +41,8 @@ public class ClearChatCommand extends BaseCommand {
     } else {
 
       final int lines =
-          BungeecordModuleManager.CLEAR_CHAT_MODULE.getModuleSection().getInt("emptyLines");
-      final BungeeChatAccount bungeeChatAccount = BungeecordAccountManager.getAccount(sender).get();
+          BungeeChatModuleManager.CLEAR_CHAT_MODULE.getModuleSection().getInt("emptyLines");
+      final BungeeChatAccount bungeeChatAccount = BungeeChatAccountManager.getAccount(sender).get();
 
       if (args[0].equalsIgnoreCase("local")) {
         boolean serverSpecified = args.length == 2;

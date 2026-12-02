@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.permission;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
@@ -21,7 +21,7 @@ public class PermissionManager {
 
   public static boolean hasPermissionNoMessage(BungeeChatAccount account, Permission permission) {
     return hasPermissionNoMessage(
-        BungeecordAccountManager.getCommandSender(account).get(), permission);
+        BungeeChatAccountManager.getCommandSender(account).get(), permission);
   }
 
   public static boolean hasPermission(ProxiedPlayer player, Permission permission) {
@@ -33,7 +33,7 @@ public class PermissionManager {
   }
 
   public static boolean hasPermission(BungeeChatAccount account, Permission permission) {
-    return hasPermission(BungeecordAccountManager.getCommandSender(account).get(), permission);
+    return hasPermission(BungeeChatAccountManager.getCommandSender(account).get(), permission);
   }
 
   public static boolean hasPermission(
@@ -57,6 +57,6 @@ public class PermissionManager {
   public static boolean hasPermission(
       BungeeChatAccount account, Permission permission, boolean sendMessage) {
     return hasPermission(
-        BungeecordAccountManager.getCommandSender(account).get(), permission, sendMessage);
+        BungeeChatAccountManager.getCommandSender(account).get(), permission, sendMessage);
   }
 }

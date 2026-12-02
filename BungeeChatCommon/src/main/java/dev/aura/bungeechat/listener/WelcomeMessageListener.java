@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.listener;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.placeholder.BungeeChatContext;
 import dev.aura.bungeechat.event.BungeeChatJoinEvent;
@@ -16,9 +16,9 @@ public class WelcomeMessageListener implements Listener {
   public void onPlayerJoin(BungeeChatJoinEvent e) {
     ProxiedPlayer player = e.getPlayer();
 
-    BungeeChatAccount bungeeChatAccount = BungeecordAccountManager.getAccount(player).get();
+    BungeeChatAccount bungeeChatAccount = BungeeChatAccountManager.getAccount(player).get();
 
-    if (!BungeecordAccountManager.isNew(bungeeChatAccount.getUniqueId())) return;
+    if (!BungeeChatAccountManager.isNew(bungeeChatAccount.getUniqueId())) return;
 
     MessagesService.sendToMatchingPlayers(
         Format.WELCOME_MESSAGE.get(new BungeeChatContext(bungeeChatAccount)));

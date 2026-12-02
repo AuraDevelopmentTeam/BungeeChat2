@@ -1,13 +1,13 @@
 package dev.aura.bungeechat.listener;
 
 import com.typesafe.config.Config;
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.ChannelType;
 import dev.aura.bungeechat.api.utils.ChatUtils;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
-import dev.aura.bungeechat.module.BungeecordModuleManager;
+import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.MutingModule;
 import java.util.Collection;
 import java.util.Collections;
@@ -28,10 +28,10 @@ public class MutingListener implements Listener {
     final List<List<String>> commands = new LinkedList<>();
 
     final Config messengerModuleSection =
-        BungeecordModuleManager.MESSENGER_MODULE.getModuleSection();
+        BungeeChatModuleManager.MESSENGER_MODULE.getModuleSection();
     final Config globalModuleSection =
-        BungeecordModuleManager.GLOBAL_CHAT_MODULE.getModuleSection();
-    final Config localModuleSection = BungeecordModuleManager.LOCAL_CHAT_MODULE.getModuleSection();
+        BungeeChatModuleManager.GLOBAL_CHAT_MODULE.getModuleSection();
+    final Config localModuleSection = BungeeChatModuleManager.LOCAL_CHAT_MODULE.getModuleSection();
 
     if (messengerModuleSection.getBoolean("enabled")
         && !mutingModule.getModuleSection().getBoolean("allowMsg")) {
@@ -76,7 +76,7 @@ public class MutingListener implements Listener {
     if (!(e.getSender() instanceof ProxiedPlayer)) return;
 
     ProxiedPlayer sender = (ProxiedPlayer) e.getSender();
-    BungeeChatAccount account = BungeecordAccountManager.getAccount(sender).get();
+    BungeeChatAccount account = BungeeChatAccountManager.getAccount(sender).get();
 
     if (!account.isMuted()) return;
 

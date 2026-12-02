@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.command;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
@@ -27,7 +27,7 @@ public class SocialSpyCommand extends BaseCommand {
       return;
     }
 
-    BungeeChatAccount player = BungeecordAccountManager.getAccount(sender).get();
+    BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
     player.toggleSocialSpy();
 
     if (player.hasSocialSpyEnabled()) {

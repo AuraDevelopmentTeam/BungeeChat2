@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.message;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.placeholder.BungeeChatContext;
@@ -29,7 +29,7 @@ public class Context extends BungeeChatContext {
   }
 
   public Context(CommandSender sender) {
-    super(BungeecordAccountManager.getAccount(sender).get());
+    super(BungeeChatAccountManager.getAccount(sender).get());
   }
 
   public Context(CommandSender player, String message) {
@@ -46,8 +46,8 @@ public class Context extends BungeeChatContext {
 
   public Context(CommandSender sender, CommandSender target) {
     super(
-        BungeecordAccountManager.getAccount(sender).get(),
-        BungeecordAccountManager.getAccount(target).get());
+        BungeeChatAccountManager.getAccount(sender).get(),
+        BungeeChatAccountManager.getAccount(target).get());
   }
 
   public Context(CommandSender sender, CommandSender target, String message) {

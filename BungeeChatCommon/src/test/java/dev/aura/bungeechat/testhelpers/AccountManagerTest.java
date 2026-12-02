@@ -1,6 +1,6 @@
 package dev.aura.bungeechat.testhelpers;
 
-import dev.aura.bungeechat.account.BungeecordAccountManager;
+import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.AccountType;
 import java.util.UUID;
@@ -23,7 +23,7 @@ public abstract class AccountManagerTest {
   }
 
   @UtilityClass
-  private static class HelperAccountManager extends BungeecordAccountManager {
+  private static class HelperAccountManager extends BungeeChatAccountManager {
     private static long id = 0;
 
     public static void addPlayer(String name) {

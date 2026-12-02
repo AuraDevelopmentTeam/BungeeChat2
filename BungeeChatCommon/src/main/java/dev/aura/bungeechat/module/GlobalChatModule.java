@@ -29,7 +29,7 @@ public class GlobalChatModule extends Module {
         .registerListener(BungeeChat.getInstance(), globalChatListener);
 
     if (getModuleSection().getBoolean("default")
-        || !BungeecordModuleManager.LOCAL_CHAT_MODULE.isEnabled()) {
+        || !BungeeChatModuleManager.LOCAL_CHAT_MODULE.isEnabled()) {
       Account.staticSetDefaultChannelType(ChannelType.GLOBAL);
     }
   }
