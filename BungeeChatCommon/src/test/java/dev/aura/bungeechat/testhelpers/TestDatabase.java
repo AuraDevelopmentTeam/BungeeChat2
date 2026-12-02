@@ -47,8 +47,8 @@ public class TestDatabase {
         DBConfigurationBuilder.newBuilder()
             .setPort(0)
             .setSocket(localhost)
-            .setBaseDir(actualBaseDir)
-            .setDataDir(actualDataDir)
+            .setBaseDir(new File(actualBaseDir))
+            .setDataDir(new File(actualDataDir))
             .build();
     databaseInstance = DB.newEmbeddedDB(config);
     databaseInstance.start();
@@ -66,7 +66,7 @@ public class TestDatabase {
     try {
       Thread.sleep(500);
 
-      FileUtils.deleteDirectory(new File(databaseInstance.getConfiguration().getBaseDir()));
+      FileUtils.deleteDirectory(databaseInstance.getConfiguration().getBaseDir());
     } catch (IOException | InterruptedException e) {
       // Ignore
     }

@@ -241,7 +241,8 @@ public class BungeeChatEventsListenerTest {
   }
 
   @SuppressWarnings("EmptyMethod")
-  private static class MockEventListener implements Listener {
+  // Public: Mockito 5 generates the mock in the same package, and BungeeCord calls it by reflection
+  public static class MockEventListener implements Listener {
     @EventHandler
     public void onBungeeChatJoin(BungeeChatJoinEvent e) {}
 

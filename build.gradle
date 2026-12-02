@@ -68,6 +68,10 @@ subprojects {
         toolchain { languageVersion = JavaLanguageVersion.of(25) }
     }
 
+    configurations {
+        mockitoAgent
+    }
+
     dependencies {
         compileOnly libs.lombok
         annotationProcessor libs.lombok
@@ -79,8 +83,7 @@ subprojects {
 
         testImplementation libs.junit4
         testImplementation libs.mockito.core
-        testImplementation libs.powermock.junit4
-        testImplementation libs.powermock.mockito2
+        mockitoAgent(libs.mockito.core) { transitive = false }
     }
 
     tasks.withType(JavaCompile).configureEach {
@@ -107,6 +110,8 @@ subprojects {
     }
 
     tasks.withType(Test).configureEach {
+        // Mockito 5 (inline) must be loaded as a Java agent on recent JDKs
+        jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}", "-Xshare:off"
         testLogging {
             events "failed", "skipped"
             exceptionFormat = "full"

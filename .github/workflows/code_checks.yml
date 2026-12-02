@@ -81,18 +81,6 @@ jobs:
           java-version: 25
           java-package: jdk
           distribution: 'temurin'
-      # This is to ensure unit tests with MariaDB4j don't fail
-      - name: Install OpenSSL 1.0.2
-        if: ${{ runner.os == 'MacOS' }}
-        run: |
-          arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
-          arch -x86_64 /usr/local/bin/brew install rbenv/tap/openssl@1.0
-          sudo ln -sfnv /usr/local/Cellar/openssl@1.0/1.0.2* /usr/local/opt/openssl
-      # This is to ensure unit tests with MariaDB4j don't fail
-      - name: Install libncurses5
-        if: ${{ runner.os == 'Linux' }}
-        run: |
-          sudo apt-get install -y libncurses5
       - uses: burrunan/gradle-cache-action@v2
         name: Cache .gradle
         with:

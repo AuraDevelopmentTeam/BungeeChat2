@@ -24,9 +24,8 @@ spotbugs = "4.10.5"
 
 # Tests
 junit4 = "4.13.2"
-mockito = "3.6.0"
-powermock = "2.0.9"
-mariaDB4j = "2.5.3"
+mockito = "5.25.0"
+mariaDB4j = "3.3.1"
 mariadbJdbc = "2.4.1"
 commonsIo = "2.6"
 slf4jNop = "1.7.30"
@@ -57,8 +56,6 @@ spotbugs-annotations = { module = "com.github.spotbugs:spotbugs-annotations", ve
 
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
-powermock-junit4 = { module = "org.powermock:powermock-module-junit4", version.ref = "powermock" }
-powermock-mockito2 = { module = "org.powermock:powermock-api-mockito2", version.ref = "powermock" }
 mariaDB4j = { module = "ch.vorburger.mariaDB4j:mariaDB4j", version.ref = "mariaDB4j" }
 mariadb-jdbc = { module = "org.mariadb.jdbc:mariadb-java-client", version.ref = "mariadbJdbc" }
 commons-io = { module = "commons-io:commons-io", version.ref = "commonsIo" }

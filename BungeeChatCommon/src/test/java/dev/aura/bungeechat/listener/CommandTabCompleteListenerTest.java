@@ -23,19 +23,14 @@ import net.md_5.bungee.api.plugin.Command;
 import net.md_5.bungee.api.plugin.PluginManager;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import org.junit.runner.RunWith;
 import org.mockito.AdditionalMatchers;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
 
 @SuppressFBWarnings(
     value = "RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT",
     justification = "We want to override methods and are using them only to verify")
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({PluginManager.class, LoggerHelper.class})
 public class CommandTabCompleteListenerTest {
   private static Connection connection1;
   private static Connection connection2;
@@ -64,7 +59,7 @@ public class CommandTabCompleteListenerTest {
     connection2 = Mockito.mock(Connection.class);
     player1 = Mockito.mock(ProxiedPlayer.class);
     player2 = Mockito.mock(ProxiedPlayer.class);
-    final PluginManager pluginManager = PowerMockito.mock(PluginManager.class);
+    final PluginManager pluginManager = Mockito.mock(PluginManager.class);
 
     commandFalse = mockNoPermissionCommand("false");
     commandPlayer1 =
@@ -208,22 +203,22 @@ public class CommandTabCompleteListenerTest {
 
   @Test
   public void exceptionTest() {
-    PowerMockito.mockStatic(LoggerHelper.class);
+    try (MockedStatic<LoggerHelper> loggerHelper = Mockito.mockStatic(LoggerHelper.class)) {
+      final TabCompleteEvent event = generateTabCompleteEvent("/exception test");
 
-    final TabCompleteEvent event = generateTabCompleteEvent("/exception test");
+      listener.onTabComplete(event);
 
-    listener.onTabComplete(event);
+      Mockito.verify(commandException, Mockito.times(1))
+          .tabComplete(Mockito.any(), AdditionalMatchers.aryEq(new String[] {"test"}));
+      assertEquals(Collections.emptyList(), event.getSuggestions());
 
-    Mockito.verify(commandException, Mockito.times(1))
-        .tabComplete(Mockito.any(), AdditionalMatchers.aryEq(new String[] {"test"}));
-    assertEquals(Collections.emptyList(), event.getSuggestions());
-
-    ArgumentCaptor<Throwable> argument = ArgumentCaptor.forClass(Throwable.class);
-    PowerMockito.verifyStatic(LoggerHelper.class);
-    LoggerHelper.warning(
-        Mockito.eq("Uncaught error during tabcomplete of /exception"), argument.capture());
-    assertThat(argument.getValue(), instanceOf(NullPointerException.class));
-    assertEquals("test text YOLO", argument.getValue().getMessage());
+      ArgumentCaptor<Throwable> argument = ArgumentCaptor.forClass(Throwable.class);
+      loggerHelper.verify(() ->
+          LoggerHelper.warning(
+              Mockito.eq("Uncaught error during tabcomplete of /exception"), argument.capture()));
+      assertThat(argument.getValue(), instanceOf(NullPointerException.class));
+      assertEquals("test text YOLO", argument.getValue().getMessage());
+    }
   }
 
   @Test

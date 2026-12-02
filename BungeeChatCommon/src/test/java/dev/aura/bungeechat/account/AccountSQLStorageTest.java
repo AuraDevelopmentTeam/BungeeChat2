@@ -24,15 +24,10 @@ import org.junit.AfterClass;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
 
 @SuppressFBWarnings(value = "DMI_CONSTANT_DB_PASSWORD", justification = "Hard coded for tests.")
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(LoggerHelper.class)
 public class AccountSQLStorageTest {
   private static final String database = "test";
   private static final String password = "test";
@@ -145,11 +140,15 @@ public class AccountSQLStorageTest {
     }
   }
 
-  @SuppressFBWarnings(value = "OBL_UNSATISFIED_OBLIGATION", justification = "It's a mock object")
   @Test
   public void reconnectTest() throws SQLException {
-    PowerMockito.mockStatic(LoggerHelper.class);
+    try (MockedStatic<LoggerHelper> loggerHelper = Mockito.mockStatic(LoggerHelper.class)) {
+      reconnectTest(loggerHelper);
+    }
+  }
 
+  @SuppressFBWarnings(value = "OBL_UNSATISFIED_OBLIGATION", justification = "It's a mock object")
+  private void reconnectTest(MockedStatic<LoggerHelper> loggerHelper) throws SQLException {
     AccountSQLStorage accountStorage =
         new AccountSQLStorage(
             "localhost",
@@ -199,7 +198,10 @@ public class AccountSQLStorageTest {
     assertFalse("Should not be new account", accountInfo.isNewAccount());
     Mockito.verify(mockConn, Mockito.times(1)).close();
 
-    PowerMockito.verifyStatic(LoggerHelper.class, Mockito.times(3));
-    LoggerHelper.info("Connection inactive – reinitializing connection and prepared statements.");
+    loggerHelper.verify(
+        () ->
+            LoggerHelper.info(
+                "Connection inactive – reinitializing connection and prepared statements."),
+        Mockito.times(3));
   }
 }
