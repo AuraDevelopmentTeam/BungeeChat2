@@ -17,16 +17,18 @@ import dev.aura.bungeechat.api.placeholder.PlaceHolderManager;
 import dev.aura.bungeechat.api.utils.BungeeChatInstanceHolder;
 import dev.aura.bungeechat.command.BungeeChatCommand;
 import dev.aura.bungeechat.config.Configuration;
+import dev.aura.bungeechat.event.EventBus;
 import dev.aura.bungeechat.hook.DefaultHook;
 import dev.aura.bungeechat.hook.StoredDataHook;
-import dev.aura.bungeechat.hook.metrics.MetricManager;
 import dev.aura.bungeechat.listener.BungeeChatEventsListener;
 import dev.aura.bungeechat.listener.ChannelTypeCorrectorListener;
-import dev.aura.bungeechat.listener.CommandTabCompleteListener;
 import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.message.PlaceHolderUtil;
 import dev.aura.bungeechat.message.PlaceHolders;
 import dev.aura.bungeechat.module.BungeeChatModuleManager;
+import dev.aura.bungeechat.platform.ChatPlatform;
+import dev.aura.bungeechat.platform.Platform;
+import dev.aura.bungeechat.util.ChatColor;
 import dev.aura.bungeechat.util.LoggerHelper;
 import dev.aura.bungeechat.util.MapUtils;
 import dev.aura.bungeechat.util.ServerNameUtil;
@@ -34,6 +36,7 @@ import dev.aura.lib.version.Version;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -41,18 +44,21 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import javax.net.ssl.HttpsURLConnection;
 import lombok.AccessLevel;
 import lombok.Cleanup;
 import lombok.Getter;
 import lombok.Setter;
-import net.md_5.bungee.api.ChatColor;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.plugin.Plugin;
-import net.md_5.bungee.api.plugin.PluginDescription;
 
-public class BungeeChat extends Plugin implements BungeeChatApi {
+/**
+ * Core of BungeeChat, independent of the proxy.
+ *
+ * <p>The platform module (BungeeCord or Velocity) creates it with its {@link ChatPlatform} and
+ * forwards its own load, enable and disable calls.
+ */
+public class BungeeChat implements BungeeChatApi {
   private static final String storedDataHookName = "storedData";
   private static final String defaultHookName = "default";
   private static final String errorVersion = "error";
@@ -65,28 +71,23 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
   private String latestVersion = null;
   private File configDir;
   private File langDir;
+  @Getter private final ChatPlatform platform;
+
   private BungeeChatCommand bungeeChatCommand;
-  private BungeeChatAccountManager bungeecordAccountManager;
+  private BungeeChatAccountManager bungeeChatAccountManager;
   private ChannelTypeCorrectorListener channelTypeCorrectorListener;
   private BungeeChatEventsListener bungeeChatEventsListener;
-  private CommandTabCompleteListener commandTabCompleteListener;
 
-  public BungeeChat() {
-    super();
+  public BungeeChat(ChatPlatform platform) {
+    this.platform = platform;
   }
 
-  /** For unit tests only! */
-  protected BungeeChat(ProxyServer proxy, PluginDescription description) {
-    super(proxy, description);
-  }
-
-  @Override
   public void onLoad() {
+    Platform.set(platform);
     setInstance(this);
     BungeeChatInstanceHolder.setInstance(instance);
   }
 
-  @Override
   public void onEnable() {
     onEnable(true);
   }
@@ -127,18 +128,14 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
     }
 
     bungeeChatCommand = new BungeeChatCommand();
-    bungeecordAccountManager = new BungeeChatAccountManager();
+    bungeeChatAccountManager = new BungeeChatAccountManager();
     channelTypeCorrectorListener = new ChannelTypeCorrectorListener();
     bungeeChatEventsListener = new BungeeChatEventsListener();
-    commandTabCompleteListener = new CommandTabCompleteListener();
 
-    ProxyServer.getInstance().getPluginManager().registerCommand(this, bungeeChatCommand);
-    ProxyServer.getInstance().getPluginManager().registerListener(this, bungeecordAccountManager);
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerListener(this, channelTypeCorrectorListener);
-    ProxyServer.getInstance().getPluginManager().registerListener(this, bungeeChatEventsListener);
-    ProxyServer.getInstance().getPluginManager().registerListener(this, commandTabCompleteListener);
+    platform.registerCommand(bungeeChatCommand);
+    EventBus.register(bungeeChatAccountManager);
+    EventBus.register(channelTypeCorrectorListener);
+    EventBus.register(bungeeChatEventsListener);
 
     Config prefixDefaults = Configuration.get().getConfig("PrefixSuffixSettings");
 
@@ -155,31 +152,30 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
     getLatestVersion(true);
 
     if (printLoadScreen) {
-      MetricManager.sendMetrics(this);
+      platform.startMetrics();
 
       loadScreen();
     }
 
-    // Finally initialize BungeeChat command map
-    commandTabCompleteListener.updateBungeeChatCommands();
+    // Finally let the platform finish its setup (BungeeCord: tab completion command map)
+    platform.onBungeeChatEnabled();
   }
 
-  @Override
   public void onDisable() {
     HookManager.removeHook(defaultHookName);
     HookManager.removeHook(storedDataHookName);
     ModuleManager.disableModules();
 
-    ProxyServer.getInstance().getPluginManager().unregisterListener(bungeecordAccountManager);
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(bungeeChatCommand);
-    ProxyServer.getInstance().getPluginManager().unregisterListener(channelTypeCorrectorListener);
-    ProxyServer.getInstance().getPluginManager().unregisterListener(bungeeChatEventsListener);
+    EventBus.unregister(bungeeChatAccountManager);
+    platform.unregisterCommand(bungeeChatCommand);
+    EventBus.unregister(channelTypeCorrectorListener);
+    EventBus.unregister(bungeeChatEventsListener);
 
-    ProxyServer.getInstance().getScheduler().cancel(this);
+    platform.cancelAllTasks();
 
     // Just to be sure
-    ProxyServer.getInstance().getPluginManager().unregisterListeners(this);
-    ProxyServer.getInstance().getPluginManager().unregisterCommands(this);
+    EventBus.unregisterAll();
+    platform.unregisterAllCommands();
 
     PlaceHolderManager.clear();
     PlaceHolderUtil.clearConfigSections();
@@ -189,13 +185,21 @@ public class BungeeChat extends Plugin implements BungeeChatApi {
   @Override
   public File getConfigFolder() {
     if (configDir == null) {
-      configDir = new File(getProxy().getPluginsFolder(), "BungeeChat");
+      configDir = new File(platform.getPluginsFolder(), "BungeeChat");
 
       if (!configDir.exists() && !configDir.mkdirs())
         throw new RuntimeException(new IOException("Could not create " + configDir));
     }
 
     return configDir;
+  }
+
+  public Logger getLogger() {
+    return platform.getLogger();
+  }
+
+  public InputStream getResourceAsStream(String name) {
+    return getClass().getClassLoader().getResourceAsStream(name);
   }
 
   public File getLangFolder() {

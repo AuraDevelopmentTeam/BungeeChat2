@@ -8,10 +8,10 @@ import dev.aura.bungeechat.module.perms.CloudNetPerms3Module;
 import dev.aura.bungeechat.module.perms.LuckPerms4Module;
 import dev.aura.bungeechat.module.perms.LuckPerms5Module;
 import dev.aura.bungeechat.module.perms.PowerfulPermsModule;
+import dev.aura.bungeechat.util.ChatColor;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.ChatColor;
 
 public class BungeeChatModuleManager extends ModuleManager {
   // PermissionHookModules

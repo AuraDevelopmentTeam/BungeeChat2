@@ -8,13 +8,13 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.IgnoringModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
 
 public class IgnoreCommand extends BaseCommand {
   private static final List<String> arg1Completions = Arrays.asList("list", "add", "remove");
@@ -27,8 +27,8 @@ public class IgnoreCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
-    if (!(sender instanceof ProxiedPlayer)) {
+  public void execute(ChatSender sender, String[] args) {
+    if (!(sender instanceof ChatPlayer)) {
       MessagesService.sendMessage(sender, Messages.NOT_A_PLAYER.get());
       return;
     }
@@ -76,7 +76,7 @@ public class IgnoreCommand extends BaseCommand {
         return;
       }
 
-      CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
+      ChatSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
       if (target == sender) {
         MessagesService.sendMessage(sender, Messages.IGNORE_YOURSELF.get());
@@ -106,7 +106,7 @@ public class IgnoreCommand extends BaseCommand {
         return;
       }
 
-      CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
+      ChatSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
       if (target == sender) {
         MessagesService.sendMessage(sender, Messages.UNIGNORE_YOURSELF.get());
@@ -127,7 +127,7 @@ public class IgnoreCommand extends BaseCommand {
   }
 
   @Override
-  public Collection<String> tabComplete(CommandSender sender, String[] args) {
+  public Collection<String> tabComplete(ChatSender sender, String[] args) {
     final String param1 = args[0];
 
     if (args.length == 1) {

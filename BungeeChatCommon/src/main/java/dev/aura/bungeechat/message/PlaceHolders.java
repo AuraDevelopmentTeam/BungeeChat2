@@ -8,13 +8,12 @@ import dev.aura.bungeechat.api.placeholder.BungeeChatContext;
 import dev.aura.bungeechat.api.placeholder.PlaceHolder;
 import dev.aura.bungeechat.api.placeholder.PlaceHolderManager;
 import dev.aura.bungeechat.api.utils.TimeUtil;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatServer;
+import dev.aura.bungeechat.platform.Platform;
 import dev.aura.bungeechat.util.ServerNameUtil;
-import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
 import lombok.experimental.UtilityClass;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.config.ServerInfo;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
 
 @UtilityClass
 public class PlaceHolders {
@@ -104,7 +103,7 @@ public class PlaceHolders {
             "from_servername",
             context ->
                 ServerNameUtil.getServerInfo(context.getServer().get())
-                    .map(ServerInfo::getName)
+                    .map(ChatServer::getName)
                     .orElse(BungeeChatAccount.unknownServer),
             BungeeChatContext.HAS_SERVER));
     PlaceHolderManager.registerPlaceholder(
@@ -120,8 +119,7 @@ public class PlaceHolders {
             "from_serverip",
             context ->
                 ServerNameUtil.getServerInfo(context.getServer().get())
-                    .map(ServerInfo::getSocketAddress)
-                    .map(SocketAddress::toString)
+                    .map(ChatServer::getAddress)
                     .orElse(BungeeChatAccount.unknownServer),
             BungeeChatContext.HAS_SERVER));
     PlaceHolderManager.registerPlaceholder(
@@ -219,14 +217,13 @@ public class PlaceHolders {
   private static String getLocalPlayerCount(BungeeChatAccount player) {
     if (player.getAccountType() == AccountType.CONSOLE) return getTotalPlayerCount();
 
-    ProxiedPlayer nativePlayer =
-        (ProxiedPlayer) BungeeChatAccountManager.getCommandSender(player).get();
+    ChatPlayer nativePlayer = (ChatPlayer) BungeeChatAccountManager.getCommandSender(player).get();
 
-    return Integer.toString(nativePlayer.getServer().getInfo().getPlayers().size());
+    return Integer.toString(nativePlayer.getServer().get().getPlayerCount());
   }
 
   private static String getTotalPlayerCount() {
-    return Integer.toString(ProxyServer.getInstance().getPlayers().size());
+    return Integer.toString(Platform.get().getPlayers().size());
   }
 
   private static SimpleDateFormat getDateFormat() {

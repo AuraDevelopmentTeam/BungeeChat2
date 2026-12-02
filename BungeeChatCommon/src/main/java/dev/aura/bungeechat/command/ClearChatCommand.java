@@ -8,6 +8,8 @@ import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.ClearChatModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
 import dev.aura.bungeechat.util.ServerNameUtil;
 import java.util.Arrays;
 import java.util.Collection;
@@ -15,8 +17,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
 
 public class ClearChatCommand extends BaseCommand {
   // package because only neighboring class needs it
@@ -33,7 +33,7 @@ public class ClearChatCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_CLEAR_CHAT)) return;
 
     if ((args.length < 1) || (args.length > 3)) {
@@ -47,7 +47,7 @@ public class ClearChatCommand extends BaseCommand {
       if (args[0].equalsIgnoreCase("local")) {
         boolean serverSpecified = args.length == 2;
 
-        if (!serverSpecified && !(sender instanceof ProxiedPlayer)) {
+        if (!serverSpecified && !(sender instanceof ChatPlayer)) {
           MessagesService.sendMessage(
               sender, Messages.INCORRECT_USAGE.get(bungeeChatAccount, USAGE));
           return;
@@ -77,7 +77,7 @@ public class ClearChatCommand extends BaseCommand {
   }
 
   @Override
-  public Collection<String> tabComplete(CommandSender sender, String[] args) {
+  public Collection<String> tabComplete(ChatSender sender, String[] args) {
     final String location = args[0];
 
     if (args.length == 1) {

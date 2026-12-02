@@ -4,6 +4,9 @@ import com.typesafe.config.Config;
 import dev.aura.bungeechat.config.Configuration;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
+import dev.aura.bungeechat.platform.ChatSender;
+import dev.aura.bungeechat.platform.ChatServer;
+import dev.aura.bungeechat.platform.Platform;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,25 +14,23 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.experimental.UtilityClass;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.config.ServerInfo;
 
 @UtilityClass
 public class ServerNameUtil {
   private static Map<String, String> aliasMapping = new HashMap<>();
 
-  public static Optional<ServerInfo> getServerInfo(String serverName) {
-    return ProxyServer.getInstance().getServers().values().stream()
+  public static Optional<ChatServer> getServerInfo(String serverName) {
+    return Platform.get().getServers().values().stream()
+        .map(ChatServer.class::cast)
         .filter(server -> serverName.equalsIgnoreCase(server.getName()))
         .findAny();
   }
 
   public static Optional<String> verifyServerName(String serverName) {
-    return getServerInfo(serverName).map(ServerInfo::getName);
+    return getServerInfo(serverName).map(ChatServer::getName);
   }
 
-  public static Optional<String> verifyServerName(String serverName, CommandSender sender) {
+  public static Optional<String> verifyServerName(String serverName, ChatSender sender) {
     final Optional<String> verifiedServerName = verifyServerName(serverName);
 
     if (!verifiedServerName.isPresent()) {
@@ -40,7 +41,7 @@ public class ServerNameUtil {
   }
 
   public static List<String> getServerNames() {
-    return new ArrayList<>(ProxyServer.getInstance().getServers().keySet());
+    return new ArrayList<>(Platform.get().getServers().keySet());
   }
 
   public static List<String> getMatchingServerNames(String partialName) {
@@ -49,7 +50,7 @@ public class ServerNameUtil {
         .collect(Collectors.toList());
   }
 
-  public static String getServerAlias(ServerInfo server) {
+  public static String getServerAlias(ChatServer server) {
     return getServerAlias(server.getName());
   }
 

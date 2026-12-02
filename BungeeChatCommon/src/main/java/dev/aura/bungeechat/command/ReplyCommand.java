@@ -7,12 +7,12 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.MessengerModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.HashMap;
 import java.util.Optional;
-import net.md_5.bungee.api.CommandSender;
 
 public class ReplyCommand extends BaseCommand {
-  private static HashMap<CommandSender, CommandSender> replies;
+  private static HashMap<ChatSender, ChatSender> replies;
 
   public ReplyCommand(MessengerModule messengerModule) {
     super(
@@ -27,17 +27,17 @@ public class ReplyCommand extends BaseCommand {
     }
   }
 
-  protected static void setReply(CommandSender sender, CommandSender target) {
+  protected static void setReply(ChatSender sender, ChatSender target) {
     replies.put(sender, target);
     replies.put(target, sender);
   }
 
-  private static CommandSender getReplier(CommandSender player) {
+  private static ChatSender getReplier(ChatSender player) {
     return replies.get(player);
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_MESSAGE)) return;
 
     if (args.length < 1) {
@@ -45,7 +45,7 @@ public class ReplyCommand extends BaseCommand {
       return;
     }
 
-    CommandSender initialTarget = getReplier(sender);
+    ChatSender initialTarget = getReplier(sender);
     Optional<BungeeChatAccount> targetAccount = BungeeChatAccountManager.getAccount(initialTarget);
 
     if ((initialTarget != null) && !targetAccount.isPresent()) {
@@ -58,7 +58,7 @@ public class ReplyCommand extends BaseCommand {
       return;
     }
 
-    CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
+    ChatSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
     if (!targetAccount.get().hasMessengerEnabled()
         && !PermissionManager.hasPermission(sender, Permission.BYPASS_TOGGLE_MESSAGE)) {

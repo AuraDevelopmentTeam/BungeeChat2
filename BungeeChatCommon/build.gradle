@@ -1,4 +1,4 @@
-description = "Core of BungeeChat"
+description = "Platform-independent core of BungeeChat (shared by the BungeeCord and Velocity builds)"
 
 dependencies {
     api project(":BungeeChatApi")
@@ -8,12 +8,7 @@ dependencies {
     api libs.hocon
     implementation(libs.messagesTranslator) { transitive = false }
 
-    // brigadier 1.0.16-SNAPSHOT (a dependency of bungeecord-protocol 1.16) is no longer published; not needed here
-    compileOnly(libs.bungeecord.api) { exclude group: "net.md-5", module: "brigadier" }
-    testImplementation(libs.bungeecord.api) { exclude group: "net.md-5", module: "brigadier" }
-    implementation libs.bstats.bungeecord
-
-    // Provided by BungeeCord
+    // Provided by BungeeCord and by Velocity
     compileOnly libs.guava
     testImplementation libs.guava
 

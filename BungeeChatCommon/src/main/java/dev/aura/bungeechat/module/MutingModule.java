@@ -1,12 +1,11 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.command.MuteCommand;
 import dev.aura.bungeechat.command.TempMuteCommand;
 import dev.aura.bungeechat.command.UnmuteCommand;
+import dev.aura.bungeechat.event.EventBus;
 import dev.aura.bungeechat.listener.MutingListener;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.plugin.PluginManager;
+import dev.aura.bungeechat.platform.Platform;
 
 public class MutingModule extends Module {
   private MuteCommand muteCommand;
@@ -27,10 +26,8 @@ public class MutingModule extends Module {
     if (!super.isEnabled()) return false;
 
     if (getModuleSection().getBoolean("disableWithOtherMutePlugins")) {
-      PluginManager pm = ProxyServer.getInstance().getPluginManager();
-
       for (String mutePlugin : mutePlugins) {
-        if (pm.getPlugin(mutePlugin) != null) return false;
+        if (Platform.get().isPluginLoaded(mutePlugin)) return false;
       }
     }
 
@@ -44,25 +41,17 @@ public class MutingModule extends Module {
     unmuteCommand = new UnmuteCommand(this);
     mutingListener = new MutingListener(this);
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), muteCommand);
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), tempMuteCommand);
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), unmuteCommand);
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerListener(BungeeChat.getInstance(), mutingListener);
+    Platform.get().registerCommand(muteCommand);
+    Platform.get().registerCommand(tempMuteCommand);
+    Platform.get().registerCommand(unmuteCommand);
+    EventBus.register(mutingListener);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(muteCommand);
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(tempMuteCommand);
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(unmuteCommand);
-    ProxyServer.getInstance().getPluginManager().unregisterListener(mutingListener);
+    Platform.get().unregisterCommand(muteCommand);
+    Platform.get().unregisterCommand(tempMuteCommand);
+    Platform.get().unregisterCommand(unmuteCommand);
+    EventBus.unregister(mutingListener);
   }
 }

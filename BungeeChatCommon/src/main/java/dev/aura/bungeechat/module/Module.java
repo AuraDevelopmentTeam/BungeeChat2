@@ -3,6 +3,7 @@ package dev.aura.bungeechat.module;
 import com.typesafe.config.Config;
 import dev.aura.bungeechat.api.module.BungeeChatModule;
 import dev.aura.bungeechat.config.Configuration;
+import dev.aura.bungeechat.platform.Platform;
 import lombok.Setter;
 
 public abstract class Module implements BungeeChatModule {
@@ -13,6 +14,8 @@ public abstract class Module implements BungeeChatModule {
 
   @Override
   public boolean isEnabled() {
+    if (Platform.isAvailable() && !Platform.get().isModuleSupported(getName())) return false;
+
     return test_mode || getModuleSection().getBoolean(CONFIG_ENABLED);
   }
 

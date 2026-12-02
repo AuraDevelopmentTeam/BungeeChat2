@@ -1,8 +1,7 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.command.AlertCommand;
-import net.md_5.bungee.api.ProxyServer;
+import dev.aura.bungeechat.platform.Platform;
 
 public class AlertModule extends Module {
   private AlertCommand alertCommand;
@@ -16,13 +15,11 @@ public class AlertModule extends Module {
   public void onEnable() {
     alertCommand = new AlertCommand(this);
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), alertCommand);
+    Platform.get().registerCommand(alertCommand);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(alertCommand);
+    Platform.get().unregisterCommand(alertCommand);
   }
 }

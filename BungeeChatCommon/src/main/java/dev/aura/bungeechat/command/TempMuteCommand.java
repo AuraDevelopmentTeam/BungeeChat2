@@ -10,6 +10,7 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.MutingModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -17,7 +18,6 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.CommandSender;
 
 public class TempMuteCommand extends BaseCommand {
   private static final List<String> timeUnits = Arrays.asList("s", "m", "h", "d", "w", "mo", "y");
@@ -32,7 +32,7 @@ public class TempMuteCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_TEMPMUTE)) return;
 
     if (args.length < 2) {
@@ -61,7 +61,7 @@ public class TempMuteCommand extends BaseCommand {
   }
 
   @Override
-  public Collection<String> tabComplete(CommandSender sender, String[] args) {
+  public Collection<String> tabComplete(ChatSender sender, String[] args) {
     if (args.length == 1) {
       return BungeeChatAccountManager.getAccountsForPartialName(args[0], sender).stream()
           .filter(account -> account.getAccountType() == AccountType.PLAYER)

@@ -1,8 +1,7 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
+import dev.aura.bungeechat.event.EventBus;
 import dev.aura.bungeechat.listener.ServerSwitchListener;
-import net.md_5.bungee.api.ProxyServer;
 
 public class ServerSwitchModule extends Module {
   private ServerSwitchListener serverSwitchListener;
@@ -16,13 +15,11 @@ public class ServerSwitchModule extends Module {
   public void onEnable() {
     serverSwitchListener = new ServerSwitchListener();
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerListener(BungeeChat.getInstance(), serverSwitchListener);
+    EventBus.register(serverSwitchListener);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterListener(serverSwitchListener);
+    EventBus.unregister(serverSwitchListener);
   }
 }

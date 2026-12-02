@@ -1,13 +1,8 @@
 package dev.aura.bungeechat.event;
 
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatServer;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.RequiredArgsConstructor;
-import lombok.ToString;
-import net.md_5.bungee.api.config.ServerInfo;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.event.ServerSwitchEvent;
-import net.md_5.bungee.api.plugin.Event;
 
 /**
  * Called when a player has changed servers.
@@ -16,33 +11,19 @@ import net.md_5.bungee.api.plugin.Event;
  * issues.
  */
 @Data
-@RequiredArgsConstructor
-@ToString(callSuper = false)
-@EqualsAndHashCode(callSuper = false)
-public class BungeeChatServerSwitchEvent extends Event {
-  private static boolean useModernMethods = true;
-
+public class BungeeChatServerSwitchEvent {
   /** Player whom the server is for. */
-  private final ProxiedPlayer player;
+  private final ChatPlayer player;
 
-  /** Server the player is switch from. */
-  private final ServerInfo from;
+  /** Server the player is switch from. {@code null} if unknown. */
+  private final ChatServer from;
 
-  public BungeeChatServerSwitchEvent(ProxiedPlayer player, ServerSwitchEvent event) {
-    this(player, getServerInfo(event));
+  public BungeeChatServerSwitchEvent(ChatPlayer player, ServerSwitchEvent event) {
+    this(player, event.getFrom());
   }
 
-  private static ServerInfo getServerInfo(ServerSwitchEvent event) {
-    if (useModernMethods) {
-      try {
-        return event.getFrom();
-      } catch (NoSuchMethodError e) {
-        // If it fails once, we need to use the old method always
-        useModernMethods = false;
-        return getServerInfo(event);
-      }
-    } else {
-      return null;
-    }
+  public BungeeChatServerSwitchEvent(ChatPlayer player, ChatServer from) {
+    this.player = player;
+    this.from = from;
   }
 }

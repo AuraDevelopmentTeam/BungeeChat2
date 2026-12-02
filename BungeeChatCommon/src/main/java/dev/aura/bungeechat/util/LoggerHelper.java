@@ -9,7 +9,6 @@ import lombok.AccessLevel;
 import lombok.Cleanup;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
-import net.md_5.bungee.api.ChatColor;
 
 @UtilityClass
 @SuppressFBWarnings(

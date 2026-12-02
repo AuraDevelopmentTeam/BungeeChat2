@@ -1,8 +1,7 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.command.HelpOpCommand;
-import net.md_5.bungee.api.ProxyServer;
+import dev.aura.bungeechat.platform.Platform;
 
 public class HelpOpModule extends Module {
   private HelpOpCommand helpOpCommand;
@@ -16,13 +15,11 @@ public class HelpOpModule extends Module {
   public void onEnable() {
     helpOpCommand = new HelpOpCommand(this);
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), helpOpCommand);
+    Platform.get().registerCommand(helpOpCommand);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(helpOpCommand);
+    Platform.get().unregisterCommand(helpOpCommand);
   }
 }

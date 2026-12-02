@@ -7,8 +7,8 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.SpyModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
 
 public class LocalSpyCommand extends BaseCommand {
   public LocalSpyCommand(SpyModule socialSpyModule) {
@@ -19,9 +19,9 @@ public class LocalSpyCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (PermissionManager.hasPermission(sender, Permission.COMMAND_LOCALSPY)) {
-      if (!(sender instanceof ProxiedPlayer)) {
+      if (!(sender instanceof ChatPlayer)) {
         MessagesService.sendMessage(sender, Messages.NOT_A_PLAYER.get());
       } else {
         BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();

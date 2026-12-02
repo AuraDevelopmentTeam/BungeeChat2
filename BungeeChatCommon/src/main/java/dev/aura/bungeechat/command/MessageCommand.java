@@ -8,11 +8,11 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.MessengerModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.CommandSender;
 
 public class MessageCommand extends BaseCommand {
   public MessageCommand(MessengerModule messengerModule) {
@@ -23,7 +23,7 @@ public class MessageCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_MESSAGE)) return;
 
     if (args.length < 2) {
@@ -39,7 +39,7 @@ public class MessageCommand extends BaseCommand {
         return;
       }
 
-      CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
+      ChatSender target = BungeeChatAccountManager.getCommandSender(targetAccount.get()).get();
 
       if (target == sender) {
         MessagesService.sendMessage(sender, Messages.MESSAGE_YOURSELF.get());
@@ -59,7 +59,7 @@ public class MessageCommand extends BaseCommand {
   }
 
   @Override
-  public Collection<String> tabComplete(CommandSender sender, String[] args) {
+  public Collection<String> tabComplete(ChatSender sender, String[] args) {
     if (args.length == 1) {
       final BungeeChatAccount senderAccount = BungeeChatAccountManager.getAccount(sender).get();
 

@@ -1,6 +1,6 @@
 name: ${name}
 id: ${id}
-main: dev.aura.bungeechat.BungeeChat
+main: dev.aura.bungeechat.bungee.BungeeChatPlugin
 version: ${version}
 author: BrainStone
 description: ${description}

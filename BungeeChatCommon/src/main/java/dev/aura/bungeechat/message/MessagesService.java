@@ -15,6 +15,8 @@ import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.IgnoringModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatSender;
+import dev.aura.bungeechat.platform.ChatServer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -22,9 +24,6 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import lombok.Setter;
 import lombok.experimental.UtilityClass;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.chat.TextComponent;
-import net.md_5.bungee.api.config.ServerInfo;
 
 @UtilityClass
 public class MessagesService {
@@ -34,7 +33,7 @@ public class MessagesService {
     setMultiCastServerGroups(null);
   }
 
-  public static void sendPrivateMessage(CommandSender sender, CommandSender target, String message)
+  public static void sendPrivateMessage(ChatSender sender, ChatSender target, String message)
       throws InvalidContextError {
     sendPrivateMessage(new Context(sender, target, message));
   }
@@ -46,8 +45,8 @@ public class MessagesService {
     Optional<BungeeChatAccount> account = context.getSender();
     BungeeChatAccount senderAccount = account.get();
     BungeeChatAccount targetAccount = context.getTarget().get();
-    CommandSender sender = BungeeChatAccountManager.getCommandSender(senderAccount).get();
-    CommandSender target = BungeeChatAccountManager.getCommandSender(targetAccount).get();
+    ChatSender sender = BungeeChatAccountManager.getCommandSender(senderAccount).get();
+    ChatSender target = BungeeChatAccountManager.getCommandSender(targetAccount).get();
     boolean filterPrivateMessages =
         BungeeChatModuleManager.MESSENGER_MODULE
             .getModuleSection()
@@ -92,7 +91,7 @@ public class MessagesService {
     }
   }
 
-  public static void sendChannelMessage(CommandSender sender, ChannelType channel, String message)
+  public static void sendChannelMessage(ChatSender sender, ChannelType channel, String message)
       throws InvalidContextError {
     sendChannelMessage(new Context(sender, message), channel);
   }
@@ -120,7 +119,7 @@ public class MessagesService {
     }
   }
 
-  public static void sendGlobalMessage(CommandSender sender, String message)
+  public static void sendGlobalMessage(ChatSender sender, String message)
       throws InvalidContextError {
     sendGlobalMessage(new Context(sender, message));
   }
@@ -136,7 +135,7 @@ public class MessagesService {
     ChatLoggingManager.logMessage(ChannelType.GLOBAL, context);
   }
 
-  public static void sendLocalMessage(CommandSender sender, String message)
+  public static void sendLocalMessage(ChatSender sender, String message)
       throws InvalidContextError {
     sendLocalMessage(new Context(sender, message));
   }
@@ -183,7 +182,7 @@ public class MessagesService {
     }
   }
 
-  public static void sendStaffMessage(CommandSender sender, String message)
+  public static void sendStaffMessage(ChatSender sender, String message)
       throws InvalidContextError {
     sendStaffMessage(new Context(sender, message));
   }
@@ -199,8 +198,7 @@ public class MessagesService {
     ChatLoggingManager.logMessage(ChannelType.STAFF, context);
   }
 
-  public static void sendHelpMessage(CommandSender sender, String message)
-      throws InvalidContextError {
+  public static void sendHelpMessage(ChatSender sender, String message) throws InvalidContextError {
     sendHelpMessage(new Context(sender, message));
   }
 
@@ -219,7 +217,7 @@ public class MessagesService {
     ChatLoggingManager.logMessage(ChannelType.HELP, context);
   }
 
-  public static void sendJoinMessage(CommandSender sender) throws InvalidContextError {
+  public static void sendJoinMessage(ChatSender sender) throws InvalidContextError {
     sendJoinMessage(new Context(sender));
   }
 
@@ -240,7 +238,7 @@ public class MessagesService {
     ChatLoggingManager.logMessage("JOIN", context);
   }
 
-  public static void sendLeaveMessage(CommandSender sender) throws InvalidContextError {
+  public static void sendLeaveMessage(ChatSender sender) throws InvalidContextError {
     sendLeaveMessage(new Context(sender));
   }
 
@@ -261,12 +259,12 @@ public class MessagesService {
     ChatLoggingManager.logMessage("LEAVE", context);
   }
 
-  public static void sendSwitchMessage(CommandSender sender, ServerInfo server)
+  public static void sendSwitchMessage(ChatSender sender, ChatServer server)
       throws InvalidContextError {
     sendSwitchMessage(sender, (server == null) ? null : server.getName());
   }
 
-  public static void sendSwitchMessage(CommandSender sender, String server)
+  public static void sendSwitchMessage(ChatSender sender, String server)
       throws InvalidContextError {
     final Context context = new Context(sender);
     if (server != null) context.setServer(server);
@@ -320,7 +318,7 @@ public class MessagesService {
     context.require(BungeeChatContext.HAS_MESSAGE);
 
     BungeeChatAccount playerAccount = account.get();
-    CommandSender player = BungeeChatAccountManager.getCommandSender(playerAccount).get();
+    ChatSender player = BungeeChatAccountManager.getCommandSender(playerAccount).get();
     String message = PlaceHolderUtil.transformAltColorCodes(context.getMessage().get(), account);
 
     if (runFilters) {
@@ -441,9 +439,9 @@ public class MessagesService {
         : account -> true;
   }
 
-  public static void sendMessage(CommandSender recipient, String message) {
+  public static void sendMessage(ChatSender recipient, String message) {
     if ((message == null) || message.isEmpty()) return;
 
-    recipient.sendMessage(TextComponent.fromLegacyText(message));
+    recipient.sendMessage(message);
   }
 }

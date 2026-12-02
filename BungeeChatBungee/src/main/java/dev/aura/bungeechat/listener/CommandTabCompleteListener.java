@@ -1,7 +1,10 @@
 package dev.aura.bungeechat.listener;
 
 import dev.aura.bungeechat.api.utils.ChatUtils;
+import dev.aura.bungeechat.bungee.BungeeCommandAdapter;
+import dev.aura.bungeechat.bungee.BungeeSenders;
 import dev.aura.bungeechat.command.BaseCommand;
+import dev.aura.bungeechat.platform.ChatSender;
 import dev.aura.bungeechat.util.LoggerHelper;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -35,7 +38,7 @@ public class CommandTabCompleteListener implements Listener {
     if (!bungeeChatCommands.containsKey(command)) return;
 
     final BaseCommand commandHandler = bungeeChatCommands.get(command);
-    CommandSender sender = getCommandSenderFromEvent(event);
+    ChatSender sender = BungeeSenders.wrap(getCommandSenderFromEvent(event));
 
     if (!commandHandler.hasPermission(sender)) return;
 
@@ -57,8 +60,11 @@ public class CommandTabCompleteListener implements Listener {
 
   private static Map<String, BaseCommand> getBungeeChatCommands() {
     return ProxyServer.getInstance().getPluginManager().getCommands().stream()
-        .filter(entry -> entry.getValue() instanceof BaseCommand)
-        .collect(Collectors.toMap(Map.Entry::getKey, entry -> (BaseCommand) entry.getValue()));
+        .filter(entry -> entry.getValue() instanceof BungeeCommandAdapter)
+        .collect(
+            Collectors.toMap(
+                Map.Entry::getKey,
+                entry -> ((BungeeCommandAdapter) entry.getValue()).getCommand()));
   }
 
   @SuppressWarnings("deprecation") // For the backwards compatibility

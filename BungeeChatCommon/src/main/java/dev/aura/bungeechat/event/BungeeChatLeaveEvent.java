@@ -1,10 +1,7 @@
 package dev.aura.bungeechat.event;
 
+import dev.aura.bungeechat.platform.ChatPlayer;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.ToString;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.plugin.Event;
 
 /**
  * Called when a player has left the proxy, it is not safe to call any methods that perform an
@@ -14,9 +11,7 @@ import net.md_5.bungee.api.plugin.Event;
  * issues.
  */
 @Data
-@ToString(callSuper = false)
-@EqualsAndHashCode(callSuper = false)
-public class BungeeChatLeaveEvent extends Event {
+public class BungeeChatLeaveEvent {
   /** Player disconnecting. */
-  private final ProxiedPlayer player;
+  private final ChatPlayer player;
 }

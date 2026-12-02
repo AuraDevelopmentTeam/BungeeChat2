@@ -5,7 +5,7 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.HelpOpModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
-import net.md_5.bungee.api.CommandSender;
+import dev.aura.bungeechat.platform.ChatSender;
 
 public class HelpOpCommand extends BaseCommand {
   public HelpOpCommand(HelpOpModule helpOpModule) {
@@ -16,7 +16,7 @@ public class HelpOpCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (PermissionManager.hasPermission(sender, Permission.COMMAND_HELPOP)) {
       if (args.length < 1) {
         MessagesService.sendMessage(

@@ -5,10 +5,15 @@ import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.event.BungeeChatJoinEvent;
 import dev.aura.bungeechat.event.BungeeChatLeaveEvent;
+import dev.aura.bungeechat.event.EventHandler;
+import dev.aura.bungeechat.event.EventPriority;
+import dev.aura.bungeechat.event.Listener;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
-import java.util.Collection;
-import java.util.Collections;
+import dev.aura.bungeechat.platform.ChatPlatform;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
+import dev.aura.bungeechat.platform.Platform;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
@@ -16,34 +21,27 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.plugin.Listener;
-import net.md_5.bungee.event.EventHandler;
-import net.md_5.bungee.event.EventPriority;
 
 public class BungeeChatAccountManager extends AccountManager implements Listener {
-  private static final ConcurrentMap<UUID, CommandSender> nativeObjects = new ConcurrentHashMap<>();
+  private static final ConcurrentMap<UUID, ChatSender> nativeObjects = new ConcurrentHashMap<>();
   private static final List<UUID> newPlayers = new LinkedList<>();
 
-  public static Optional<BungeeChatAccount> getAccount(CommandSender player) {
-    if (player instanceof ProxiedPlayer) return getAccount(((ProxiedPlayer) player).getUniqueId());
+  public static Optional<BungeeChatAccount> getAccount(ChatSender player) {
+    if (player instanceof ChatPlayer) return getAccount(((ChatPlayer) player).getUniqueId());
     else if (player == null) return Optional.empty();
     else return Optional.of(consoleAccount);
   }
 
-  public static Optional<CommandSender> getCommandSender(UUID uuid) {
+  public static Optional<ChatSender> getCommandSender(UUID uuid) {
     return Optional.ofNullable(nativeObjects.get(uuid));
   }
 
-  public static Optional<CommandSender> getCommandSender(BungeeChatAccount account) {
+  public static Optional<ChatSender> getCommandSender(BungeeChatAccount account) {
     return getCommandSender(account.getUniqueId());
   }
 
   public static List<BungeeChatAccount> getAccountsForPartialName(
-      String partialName, CommandSender player) {
+      String partialName, ChatSender player) {
     List<BungeeChatAccount> accounts = getAccountsForPartialName(partialName);
 
     if (!PermissionManager.hasPermission(player, Permission.COMMAND_VANISH_VIEW)) {
@@ -92,17 +90,17 @@ public class BungeeChatAccountManager extends AccountManager implements Listener
     return newPlayers.contains(uuid);
   }
 
-  private static CommandSender getCommandSenderFromAccount(BungeeChatAccount account) {
-    ProxyServer instance = ProxyServer.getInstance();
+  private static ChatSender getCommandSenderFromAccount(BungeeChatAccount account) {
+    if (!Platform.isAvailable()) return new DummyConsole();
 
-    if (instance == null) return new DummyConsole();
+    final ChatPlatform platform = Platform.get();
 
     switch (account.getAccountType()) {
       case PLAYER:
-        return instance.getPlayer(account.getUniqueId());
+        return platform.getPlayer(account.getUniqueId()).orElse(null);
       case CONSOLE:
       default:
-        return instance.getConsole();
+        return platform.getConsole();
     }
   }
 
@@ -120,62 +118,20 @@ public class BungeeChatAccountManager extends AccountManager implements Listener
     nativeObjects.put(consoleAccount.getUniqueId(), getCommandSenderFromAccount(consoleAccount));
   }
 
-  private static class DummyConsole implements CommandSender {
+  private static class DummyConsole implements ChatSender {
     @Override
     public String getName() {
       return null;
     }
 
     @Override
-    @Deprecated
     public void sendMessage(String message) {
-      // Do nothing
-    }
-
-    @Override
-    @Deprecated
-    public void sendMessages(String... messages) {
-      // Do nothing
-    }
-
-    @Override
-    public void sendMessage(BaseComponent... message) {
-      // Do nothing
-    }
-
-    @Override
-    public void sendMessage(BaseComponent message) {
-      // Do nothing
-    }
-
-    @Override
-    public Collection<String> getGroups() {
-      return null;
-    }
-
-    @Override
-    public void addGroups(String... groups) {
-      // Do nothing
-    }
-
-    @Override
-    public void removeGroups(String... groups) {
       // Do nothing
     }
 
     @Override
     public boolean hasPermission(String permission) {
       return true;
-    }
-
-    @Override
-    public void setPermission(String permission, boolean value) {
-      // Do nothing
-    }
-
-    @Override
-    public Collection<String> getPermissions() {
-      return Collections.singletonList("*");
     }
   }
 }

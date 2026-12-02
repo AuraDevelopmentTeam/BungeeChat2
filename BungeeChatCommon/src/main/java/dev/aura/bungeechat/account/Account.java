@@ -5,7 +5,8 @@ import dev.aura.bungeechat.api.enums.ChannelType;
 import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
-import dev.aura.bungeechat.util.DummyPlayer;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatServer;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.sql.Timestamp;
 import java.util.Optional;
@@ -17,9 +18,6 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-import net.md_5.bungee.api.config.ServerInfo;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.connection.Server;
 
 @Data
 @EqualsAndHashCode(of = "uuid")
@@ -35,9 +33,9 @@ public class Account implements BungeeChatAccount {
   private UUID uuid;
 
   @Getter(lazy = true)
-  private final ProxiedPlayer proxiedPlayer =
-      (ProxiedPlayer)
-          BungeeChatAccountManager.getCommandSender(this).orElseGet(() -> new DummyPlayer(uuid));
+  private final ChatPlayer proxiedPlayer =
+      (ChatPlayer)
+          BungeeChatAccountManager.getCommandSender(this).orElseGet(() -> new OfflinePlayer(uuid));
 
   private ChannelType channelType;
   private boolean vanished;
@@ -56,7 +54,7 @@ public class Account implements BungeeChatAccount {
   private Optional<String> storedPrefix;
   private Optional<String> storedSuffix;
 
-  protected Account(ProxiedPlayer player) {
+  protected Account(ChatPlayer player) {
     this(player.getUniqueId());
   }
 
@@ -141,7 +139,7 @@ public class Account implements BungeeChatAccount {
         : new LinkedBlockingQueue<>();
   }
 
-  public boolean hasIgnored(ProxiedPlayer player) {
+  public boolean hasIgnored(ChatPlayer player) {
     return hasIgnored(player.getUniqueId());
   }
 
@@ -150,7 +148,7 @@ public class Account implements BungeeChatAccount {
     ignored.add(uuid);
   }
 
-  public void addIgnore(ProxiedPlayer player) {
+  public void addIgnore(ChatPlayer player) {
     this.addIgnore(player.getUniqueId());
   }
 
@@ -159,7 +157,7 @@ public class Account implements BungeeChatAccount {
     ignored.remove(uuid);
   }
 
-  public void removeIgnore(ProxiedPlayer player) {
+  public void removeIgnore(ChatPlayer player) {
     this.removeIgnore(player.getUniqueId());
   }
 
@@ -180,20 +178,12 @@ public class Account implements BungeeChatAccount {
 
   @Override
   public String getServerName() {
-    try {
-      return getServerInfo().getName();
-    } catch (NullPointerException e) {
-      return unknownServer;
-    }
+    return getProxiedPlayer().getServer().map(ChatServer::getName).orElse(unknownServer);
   }
 
   @Override
   public String getServerIP() {
-    try {
-      return getServerInfo().getSocketAddress().toString();
-    } catch (NullPointerException e) {
-      return unknownServer;
-    }
+    return getProxiedPlayer().getServer().map(ChatServer::getAddress).orElse(unknownServer);
   }
 
   @SuppressFBWarnings(
@@ -211,13 +201,5 @@ public class Account implements BungeeChatAccount {
   @Override
   public String toString() {
     return getName();
-  }
-
-  private ServerInfo getServerInfo() {
-    ProxiedPlayer player = getProxiedPlayer();
-    Server server = player.getServer();
-
-    if (server == null) return player.getReconnectServer();
-    else return server.getInfo();
   }
 }

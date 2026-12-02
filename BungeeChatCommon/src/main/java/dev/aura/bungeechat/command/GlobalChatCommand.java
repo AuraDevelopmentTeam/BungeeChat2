@@ -9,8 +9,9 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.GlobalChatModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
+import dev.aura.bungeechat.platform.Platform;
 
 public class GlobalChatCommand extends BaseCommand {
   public GlobalChatCommand(GlobalChatModule globalChatModule) {
@@ -21,7 +22,7 @@ public class GlobalChatCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_GLOBAL)) return;
 
     BungeeChatAccount account = BungeeChatAccountManager.getAccount(sender).get();
@@ -34,12 +35,16 @@ public class GlobalChatCommand extends BaseCommand {
     }
 
     if (args.length < 1) {
-      if (!(sender instanceof ProxiedPlayer)) {
+      if (!(sender instanceof ChatPlayer)) {
         MessagesService.sendMessage(sender, Messages.NOT_A_PLAYER.get());
         return;
       }
 
-      if (PermissionManager.hasPermission(sender, Permission.COMMAND_GLOBAL_TOGGLE)) {
+      // Without chat interception the channel would be ignored: only /global <message> works
+      if (!Platform.get().canInterceptChat((ChatPlayer) sender)) {
+        MessagesService.sendMessage(
+            sender, Messages.INCORRECT_USAGE.get(sender, "/global <message>"));
+      } else if (PermissionManager.hasPermission(sender, Permission.COMMAND_GLOBAL_TOGGLE)) {
         BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
 
         if (player.getChannelType() == ChannelType.GLOBAL) {

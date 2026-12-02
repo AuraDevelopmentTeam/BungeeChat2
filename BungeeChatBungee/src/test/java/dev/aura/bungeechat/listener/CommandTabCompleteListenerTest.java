@@ -4,7 +4,10 @@ import static org.hamcrest.core.IsInstanceOf.instanceOf;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThat;
 
+import dev.aura.bungeechat.bungee.BungeeCommandAdapter;
+import dev.aura.bungeechat.bungee.BungeeSenders;
 import dev.aura.bungeechat.command.BaseCommand;
+import dev.aura.bungeechat.platform.ChatSender;
 import dev.aura.bungeechat.util.LoggerHelper;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.net.SocketAddress;
@@ -14,7 +17,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
-import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.connection.Connection;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
@@ -65,11 +67,17 @@ public class CommandTabCompleteListenerTest {
     commandPlayer1 =
         mockCommand(
             "player1",
-            (player, args) -> (player == player1) ? Arrays.asList(args) : Collections.emptyList());
+            (player, args) ->
+                (BungeeSenders.unwrap(player) == player1)
+                    ? Arrays.asList(args)
+                    : Collections.emptyList());
     commandPlayer2 =
         mockCommand(
             "player2",
-            (player, args) -> (player == player2) ? Arrays.asList(args) : Collections.emptyList());
+            (player, args) ->
+                (BungeeSenders.unwrap(player) == player2)
+                    ? Arrays.asList(args)
+                    : Collections.emptyList());
     commandReturn = mockCommand("return", (player, args) -> Arrays.asList(args));
     commandException =
         mockCommand(
@@ -102,7 +110,7 @@ public class CommandTabCompleteListenerTest {
             tabCompletion.tabComplete(invocation.getArgument(0), invocation.getArgument(1)));
     Mockito.when(commandHandler.hasPermission(Mockito.any())).thenReturn(true);
 
-    commands.put(command, commandHandler);
+    commands.put(command, new BungeeCommandAdapter(commandHandler));
     return commandHandler;
   }
 
@@ -111,7 +119,7 @@ public class CommandTabCompleteListenerTest {
 
     Mockito.when(commandHandler.hasPermission(Mockito.any())).thenReturn(false);
 
-    commands.put(command, commandHandler);
+    commands.put(command, new BungeeCommandAdapter(commandHandler));
     return commandHandler;
   }
 
@@ -233,6 +241,6 @@ public class CommandTabCompleteListenerTest {
   }
 
   private static interface TabCompleteFunction {
-    public Collection<String> tabComplete(CommandSender sender, String[] args);
+    public Collection<String> tabComplete(ChatSender sender, String[] args);
   }
 }

@@ -2,10 +2,10 @@ package dev.aura.bungeechat.message;
 
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.placeholder.BungeeChatContext;
+import dev.aura.bungeechat.platform.ChatSender;
 import dev.aura.lib.messagestranslator.Message;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import net.md_5.bungee.api.CommandSender;
 
 @RequiredArgsConstructor
 public enum Messages implements Message {
@@ -108,11 +108,11 @@ public enum Messages implements Message {
     return PlaceHolderUtil.getFullMessage(this, context);
   }
 
-  public String get(CommandSender sender) {
+  public String get(ChatSender sender) {
     return get(new Context(sender));
   }
 
-  public String get(CommandSender sender, String command) {
+  public String get(ChatSender sender, String command) {
     return get(new Context(sender, command));
   }
 }

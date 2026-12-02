@@ -4,8 +4,8 @@ import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.AccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.placeholder.BungeeChatContext;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.UUID;
-import net.md_5.bungee.api.CommandSender;
 
 public class Context extends BungeeChatContext {
   public Context() {
@@ -28,29 +28,29 @@ public class Context extends BungeeChatContext {
     super(AccountManager.getAccount(sender).get(), AccountManager.getAccount(target).get());
   }
 
-  public Context(CommandSender sender) {
+  public Context(ChatSender sender) {
     super(BungeeChatAccountManager.getAccount(sender).get());
   }
 
-  public Context(CommandSender player, String message) {
+  public Context(ChatSender player, String message) {
     this(player);
 
     setMessage(message);
   }
 
-  public Context(CommandSender player, String message, String server) {
+  public Context(ChatSender player, String message, String server) {
     this(player, message);
 
     setServer(server);
   }
 
-  public Context(CommandSender sender, CommandSender target) {
+  public Context(ChatSender sender, ChatSender target) {
     super(
         BungeeChatAccountManager.getAccount(sender).get(),
         BungeeChatAccountManager.getAccount(target).get());
   }
 
-  public Context(CommandSender sender, CommandSender target, String message) {
+  public Context(ChatSender sender, ChatSender target, String message) {
     this(sender, target);
 
     setMessage(message);

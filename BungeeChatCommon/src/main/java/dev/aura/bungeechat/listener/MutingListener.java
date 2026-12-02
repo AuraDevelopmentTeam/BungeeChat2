@@ -5,21 +5,21 @@ import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.ChannelType;
 import dev.aura.bungeechat.api.utils.ChatUtils;
+import dev.aura.bungeechat.event.ChatEvent;
+import dev.aura.bungeechat.event.EventHandler;
+import dev.aura.bungeechat.event.EventPriority;
+import dev.aura.bungeechat.event.Listener;
 import dev.aura.bungeechat.message.Messages;
 import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.MutingModule;
+import dev.aura.bungeechat.platform.ChatPlayer;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.event.ChatEvent;
-import net.md_5.bungee.api.plugin.Listener;
-import net.md_5.bungee.event.EventHandler;
-import net.md_5.bungee.event.EventPriority;
 
 public class MutingListener implements Listener {
   private final Predicate<String> blockedCommandsPredicate;
@@ -73,9 +73,9 @@ public class MutingListener implements Listener {
   @EventHandler(priority = EventPriority.LOWEST)
   public void onPlayerChat(ChatEvent e) {
     if (e.isCancelled()) return;
-    if (!(e.getSender() instanceof ProxiedPlayer)) return;
+    if (!(e.getSender() instanceof ChatPlayer)) return;
 
-    ProxiedPlayer sender = (ProxiedPlayer) e.getSender();
+    ChatPlayer sender = (ChatPlayer) e.getSender();
     BungeeChatAccount account = BungeeChatAccountManager.getAccount(sender).get();
 
     if (!account.isMuted()) return;

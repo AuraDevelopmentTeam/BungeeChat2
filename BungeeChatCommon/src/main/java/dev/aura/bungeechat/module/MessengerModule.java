@@ -1,10 +1,9 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.command.MessageCommand;
 import dev.aura.bungeechat.command.MessageToggleCommand;
 import dev.aura.bungeechat.command.ReplyCommand;
-import net.md_5.bungee.api.ProxyServer;
+import dev.aura.bungeechat.platform.Platform;
 
 public class MessengerModule extends Module {
   private MessageCommand messageCommand;
@@ -22,21 +21,15 @@ public class MessengerModule extends Module {
     replyCommand = new ReplyCommand(this);
     toggleCommand = new MessageToggleCommand(this);
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), messageCommand);
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), replyCommand);
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), toggleCommand);
+    Platform.get().registerCommand(messageCommand);
+    Platform.get().registerCommand(replyCommand);
+    Platform.get().registerCommand(toggleCommand);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(messageCommand);
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(replyCommand);
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(toggleCommand);
+    Platform.get().unregisterCommand(messageCommand);
+    Platform.get().unregisterCommand(replyCommand);
+    Platform.get().unregisterCommand(toggleCommand);
   }
 }

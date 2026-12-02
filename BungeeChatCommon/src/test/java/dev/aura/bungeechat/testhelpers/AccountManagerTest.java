@@ -3,14 +3,14 @@ package dev.aura.bungeechat.testhelpers;
 import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.enums.AccountType;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.UUID;
 import lombok.experimental.UtilityClass;
-import net.md_5.bungee.api.CommandSender;
 import org.junit.BeforeClass;
 import org.mockito.Mockito;
 
 public abstract class AccountManagerTest {
-  protected static final CommandSender console = Mockito.mock(CommandSender.class);
+  protected static final ChatSender console = Mockito.mock(ChatSender.class);
 
   @BeforeClass
   public static void setupAccounts() {

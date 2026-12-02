@@ -1,8 +1,7 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.command.LocalToCommand;
-import net.md_5.bungee.api.ProxyServer;
+import dev.aura.bungeechat.platform.Platform;
 
 public class LocalToModule extends Module {
 
@@ -17,13 +16,11 @@ public class LocalToModule extends Module {
   public void onEnable() {
     localToCommand = new LocalToCommand(this);
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), localToCommand);
+    Platform.get().registerCommand(localToCommand);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(localToCommand);
+    Platform.get().unregisterCommand(localToCommand);
   }
 }

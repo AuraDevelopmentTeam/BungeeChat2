@@ -5,72 +5,56 @@ import static org.junit.Assert.assertSame;
 import dev.aura.bungeechat.event.BungeeChatJoinEvent;
 import dev.aura.bungeechat.event.BungeeChatLeaveEvent;
 import dev.aura.bungeechat.event.BungeeChatServerSwitchEvent;
+import dev.aura.bungeechat.event.EventBus;
+import dev.aura.bungeechat.event.EventHandler;
+import dev.aura.bungeechat.event.Listener;
+import dev.aura.bungeechat.event.PlayerDisconnectEvent;
+import dev.aura.bungeechat.event.ServerSwitchEvent;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatServer;
 import java.util.List;
 import java.util.UUID;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.config.ServerInfo;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.event.PlayerDisconnectEvent;
-import net.md_5.bungee.api.event.ServerSwitchEvent;
-import net.md_5.bungee.api.plugin.Listener;
-import net.md_5.bungee.api.plugin.Plugin;
-import net.md_5.bungee.api.plugin.PluginManager;
-import net.md_5.bungee.event.EventHandler;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 public class BungeeChatEventsListenerTest {
-  private static PluginManager pluginManager;
   private MockEventListener mockEventListener;
-
   private BungeeChatEventsListener listener;
-
-  @BeforeClass
-  public static void setupProxyServer() {
-    final ProxyServer mockProxyServer = Mockito.mock(ProxyServer.class);
-
-    pluginManager = new PluginManager(mockProxyServer);
-    Mockito.when(mockProxyServer.getPluginManager()).thenReturn(pluginManager);
-
-    ProxyServer.setInstance(mockProxyServer);
-  }
 
   @Before
   public void setupReceiverAndListener() {
-    if (mockEventListener != null) pluginManager.unregisterListener(mockEventListener);
+    EventBus.unregister(mockEventListener);
 
-    final Plugin mockPlugin = Mockito.mock(Plugin.class);
     mockEventListener = Mockito.mock(MockEventListener.class);
-    pluginManager.registerListener(mockPlugin, mockEventListener);
+    EventBus.register(mockEventListener);
 
     listener = new BungeeChatEventsListener();
   }
 
-  private ServerSwitchEvent generateServerSwitchEvent(ProxiedPlayer player) {
-    final ServerInfo mockFrom = Mockito.mock(ServerInfo.class);
+  private ServerSwitchEvent generateServerSwitchEvent(ChatPlayer player) {
+    final ChatServer mockFrom = Mockito.mock(ChatServer.class);
     return new ServerSwitchEvent(player, mockFrom);
   }
 
-  private PlayerDisconnectEvent generatePlayerDisconnectEvent(ProxiedPlayer player) {
+  private PlayerDisconnectEvent generatePlayerDisconnectEvent(ChatPlayer player) {
     return new PlayerDisconnectEvent(player);
   }
 
-  private ProxiedPlayer generateProxiedPlayer(String name, UUID uuid) {
-    final ProxiedPlayer mockPlayer = Mockito.mock(ProxiedPlayer.class, name);
+  private ChatPlayer generateProxiedPlayer(String name, UUID uuid) {
+    final ChatPlayer mockPlayer = Mockito.mock(ChatPlayer.class, name);
     Mockito.when(mockPlayer.getUniqueId()).thenReturn(uuid);
     return mockPlayer;
   }
 
-  private ProxiedPlayer generateProxiedPlayer(String name) {
+  private ChatPlayer generateProxiedPlayer(String name) {
     return generateProxiedPlayer(name, UUID.randomUUID());
   }
 
   @Test
   public void singleJoinTest() {
-    final ProxiedPlayer player = generateProxiedPlayer("player");
+    final ChatPlayer player = generateProxiedPlayer("player");
 
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player));
 
@@ -80,7 +64,7 @@ public class BungeeChatEventsListenerTest {
 
   @Test
   public void singleLeaveTest() {
-    final ProxiedPlayer player = generateProxiedPlayer("player");
+    final ChatPlayer player = generateProxiedPlayer("player");
 
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player));
     listener.onPlayerLeave(generatePlayerDisconnectEvent(player));
@@ -91,7 +75,7 @@ public class BungeeChatEventsListenerTest {
 
   @Test
   public void singleSwitchTest() {
-    final ProxiedPlayer player = generateProxiedPlayer("player");
+    final ChatPlayer player = generateProxiedPlayer("player");
 
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player));
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player));
@@ -102,8 +86,8 @@ public class BungeeChatEventsListenerTest {
 
   @Test
   public void doubleJoinInOrderLeaveTest() {
-    final ProxiedPlayer player1 = generateProxiedPlayer("player1");
-    final ProxiedPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
+    final ChatPlayer player1 = generateProxiedPlayer("player1");
+    final ChatPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
 
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player1));
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player2));
@@ -128,8 +112,8 @@ public class BungeeChatEventsListenerTest {
 
   @Test
   public void doubleJoinOutOfOrderLeaveTest() {
-    final ProxiedPlayer player1 = generateProxiedPlayer("player1");
-    final ProxiedPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
+    final ChatPlayer player1 = generateProxiedPlayer("player1");
+    final ChatPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
 
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player1));
     listener.onPlayerServerSwitch(generateServerSwitchEvent(player2));
@@ -154,9 +138,9 @@ public class BungeeChatEventsListenerTest {
 
   @Test
   public void tripleInterleavedJoinLeaveTest() {
-    final ProxiedPlayer player1 = generateProxiedPlayer("player1");
-    final ProxiedPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
-    final ProxiedPlayer player3 = generateProxiedPlayer("player3", player1.getUniqueId());
+    final ChatPlayer player1 = generateProxiedPlayer("player1");
+    final ChatPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
+    final ChatPlayer player3 = generateProxiedPlayer("player3", player1.getUniqueId());
 
     // player1 | J-L
     // player2 |  J--L
@@ -190,9 +174,9 @@ public class BungeeChatEventsListenerTest {
 
   @Test
   public void tripleInterleavedJoinSwitchLeaveTest() {
-    final ProxiedPlayer player1 = generateProxiedPlayer("player1");
-    final ProxiedPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
-    final ProxiedPlayer player3 = generateProxiedPlayer("player3", player1.getUniqueId());
+    final ChatPlayer player1 = generateProxiedPlayer("player1");
+    final ChatPlayer player2 = generateProxiedPlayer("player2", player1.getUniqueId());
+    final ChatPlayer player3 = generateProxiedPlayer("player3", player1.getUniqueId());
 
     // player1 | JS--S-L
     // player2 |   JS-S---SL
@@ -241,7 +225,6 @@ public class BungeeChatEventsListenerTest {
   }
 
   @SuppressWarnings("EmptyMethod")
-  // Public: Mockito 5 generates the mock in the same package, and BungeeCord calls it by reflection
   public static class MockEventListener implements Listener {
     @EventHandler
     public void onBungeeChatJoin(BungeeChatJoinEvent e) {}

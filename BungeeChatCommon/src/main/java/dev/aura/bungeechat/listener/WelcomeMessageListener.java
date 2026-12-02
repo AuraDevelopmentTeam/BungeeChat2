@@ -4,17 +4,17 @@ import dev.aura.bungeechat.account.BungeeChatAccountManager;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.placeholder.BungeeChatContext;
 import dev.aura.bungeechat.event.BungeeChatJoinEvent;
+import dev.aura.bungeechat.event.EventHandler;
+import dev.aura.bungeechat.event.EventPriority;
+import dev.aura.bungeechat.event.Listener;
 import dev.aura.bungeechat.message.Format;
 import dev.aura.bungeechat.message.MessagesService;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
-import net.md_5.bungee.api.plugin.Listener;
-import net.md_5.bungee.event.EventHandler;
-import net.md_5.bungee.event.EventPriority;
+import dev.aura.bungeechat.platform.ChatPlayer;
 
 public class WelcomeMessageListener implements Listener {
   @EventHandler(priority = EventPriority.HIGHEST)
   public void onPlayerJoin(BungeeChatJoinEvent e) {
-    ProxiedPlayer player = e.getPlayer();
+    ChatPlayer player = e.getPlayer();
 
     BungeeChatAccount bungeeChatAccount = BungeeChatAccountManager.getAccount(player).get();
 

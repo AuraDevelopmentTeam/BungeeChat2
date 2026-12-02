@@ -1,8 +1,7 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.command.ClearChatCommand;
-import net.md_5.bungee.api.ProxyServer;
+import dev.aura.bungeechat.platform.Platform;
 
 public class ClearChatModule extends Module {
   private ClearChatCommand clearChatCommand;
@@ -16,13 +15,11 @@ public class ClearChatModule extends Module {
   public void onEnable() {
     clearChatCommand = new ClearChatCommand(this);
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), clearChatCommand);
+    Platform.get().registerCommand(clearChatCommand);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(clearChatCommand);
+    Platform.get().unregisterCommand(clearChatCommand);
   }
 }

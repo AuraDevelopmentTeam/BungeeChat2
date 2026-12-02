@@ -9,11 +9,11 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.MessengerModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
 
 public class MessageToggleCommand extends BaseCommand {
   public MessageToggleCommand(MessengerModule messengerModule) {
@@ -24,11 +24,11 @@ public class MessageToggleCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_TOGGLE_MESSAGE)) return;
 
     if (args.length == 0) {
-      if (!(sender instanceof ProxiedPlayer)) {
+      if (!(sender instanceof ChatPlayer)) {
         MessagesService.sendMessage(sender, Messages.NOT_A_PLAYER.get());
         return;
       }
@@ -68,7 +68,7 @@ public class MessageToggleCommand extends BaseCommand {
   }
 
   @Override
-  public Collection<String> tabComplete(CommandSender sender, String[] args) {
+  public Collection<String> tabComplete(ChatSender sender, String[] args) {
     if (args.length == 1) {
       final BungeeChatAccount senderAccount = BungeeChatAccountManager.getAccount(sender).get();
 

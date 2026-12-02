@@ -1,13 +1,24 @@
 package dev.aura.bungeechat.command;
 
 import dev.aura.bungeechat.permission.Permission;
+import dev.aura.bungeechat.platform.ChatSender;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.plugin.Command;
+import lombok.Getter;
 
-public abstract class BaseCommand extends Command {
+/**
+ * A BungeeChat command, independent of the proxy.
+ *
+ * <p>The platform registers it on the proxy (aliases and permission included) and calls {@link
+ * #execute(ChatSender, String[])} and {@link #tabComplete(ChatSender, String[])}.
+ */
+@Getter
+public abstract class BaseCommand {
+  private final String name;
+  private final String permission;
+  private final String[] aliases;
+
   protected static String[] stringListToArray(List<String> list) {
     return list.toArray(new String[0]);
   }
@@ -45,10 +56,19 @@ public abstract class BaseCommand extends Command {
   }
 
   public BaseCommand(String name, String permission, String[] aliases) {
-    super(name, permission, aliases);
+    this.name = name;
+    this.permission = permission;
+    this.aliases = aliases;
   }
 
-  public Collection<String> tabComplete(CommandSender sender, String[] args) {
+  public abstract void execute(ChatSender sender, String[] args);
+
+  public Collection<String> tabComplete(ChatSender sender, String[] args) {
     return Collections.emptyList();
+  }
+
+  /** Same rule as the proxies: no permission set means everybody may use the command. */
+  public boolean hasPermission(ChatSender sender) {
+    return (permission == null) || permission.isEmpty() || sender.hasPermission(permission);
   }
 }

@@ -1,8 +1,7 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
+import dev.aura.bungeechat.event.EventBus;
 import dev.aura.bungeechat.listener.WelcomeMessageListener;
-import net.md_5.bungee.api.ProxyServer;
 
 public class WelcomeMessageModule extends Module {
   private WelcomeMessageListener welcomeMessageListener;
@@ -16,13 +15,11 @@ public class WelcomeMessageModule extends Module {
   public void onEnable() {
     welcomeMessageListener = new WelcomeMessageListener();
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerListener(BungeeChat.getInstance(), welcomeMessageListener);
+    EventBus.register(welcomeMessageListener);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterListener(welcomeMessageListener);
+    EventBus.unregister(welcomeMessageListener);
   }
 }

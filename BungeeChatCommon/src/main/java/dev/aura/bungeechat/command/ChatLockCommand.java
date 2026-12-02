@@ -8,6 +8,8 @@ import dev.aura.bungeechat.module.BungeeChatModuleManager;
 import dev.aura.bungeechat.module.ChatLockModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
 import dev.aura.bungeechat.util.ServerNameUtil;
 import java.util.Collection;
 import java.util.Collections;
@@ -15,8 +17,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.connection.ProxiedPlayer;
 
 public class ChatLockCommand extends BaseCommand {
   private static final String USAGE = "/chatlock <local [server]|global> [clear]";
@@ -30,7 +30,7 @@ public class ChatLockCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     // The permission check sends the no permission message
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_CHAT_LOCK)) return;
 
@@ -62,7 +62,7 @@ public class ChatLockCommand extends BaseCommand {
     } else if (args[0].equalsIgnoreCase("local")) {
       boolean serverSpecified = args.length == (clear ? 3 : 2);
 
-      if (!serverSpecified && !(sender instanceof ProxiedPlayer)) {
+      if (!serverSpecified && !(sender instanceof ChatPlayer)) {
         MessagesService.sendMessage(sender, Messages.INCORRECT_USAGE.get(player, USAGE));
         return;
       }
@@ -94,7 +94,7 @@ public class ChatLockCommand extends BaseCommand {
   }
 
   @Override
-  public Collection<String> tabComplete(CommandSender sender, String[] args) {
+  public Collection<String> tabComplete(ChatSender sender, String[] args) {
     final String location = args[0];
 
     if (args.length == 1) {

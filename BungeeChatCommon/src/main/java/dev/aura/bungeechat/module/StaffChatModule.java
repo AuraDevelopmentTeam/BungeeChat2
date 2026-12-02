@@ -1,9 +1,9 @@
 package dev.aura.bungeechat.module;
 
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.command.StaffChatCommand;
+import dev.aura.bungeechat.event.EventBus;
 import dev.aura.bungeechat.listener.StaffChatListener;
-import net.md_5.bungee.api.ProxyServer;
+import dev.aura.bungeechat.platform.Platform;
 
 public class StaffChatModule extends Module {
   private StaffChatCommand staffChatCommand;
@@ -19,17 +19,13 @@ public class StaffChatModule extends Module {
     staffChatCommand = new StaffChatCommand(this);
     staffChatListener = new StaffChatListener();
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerCommand(BungeeChat.getInstance(), staffChatCommand);
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerListener(BungeeChat.getInstance(), staffChatListener);
+    Platform.get().registerCommand(staffChatCommand);
+    EventBus.register(staffChatListener);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterCommand(staffChatCommand);
-    ProxyServer.getInstance().getPluginManager().unregisterListener(staffChatListener);
+    Platform.get().unregisterCommand(staffChatCommand);
+    EventBus.unregister(staffChatListener);
   }
 }

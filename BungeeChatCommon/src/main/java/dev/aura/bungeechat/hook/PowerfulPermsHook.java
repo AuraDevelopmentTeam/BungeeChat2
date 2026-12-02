@@ -6,16 +6,15 @@ import com.github.cheesesoftware.PowerfulPermsAPI.PowerfulPermsPlugin;
 import dev.aura.bungeechat.api.account.BungeeChatAccount;
 import dev.aura.bungeechat.api.hook.BungeeChatHook;
 import dev.aura.bungeechat.api.hook.HookManager;
+import dev.aura.bungeechat.platform.Platform;
 import java.util.Optional;
-import net.md_5.bungee.api.ProxyServer;
 
 public class PowerfulPermsHook implements BungeeChatHook {
   private final PermissionManager permissionManager;
 
   public PowerfulPermsHook() {
     PowerfulPermsPlugin plugin =
-        (PowerfulPermsPlugin)
-            ProxyServer.getInstance().getPluginManager().getPlugin("PowerfulPerms");
+        (PowerfulPermsPlugin) Platform.get().getPluginInstance("PowerfulPerms").get();
     permissionManager = plugin.getPermissionManager();
   }
 

@@ -8,7 +8,9 @@ import dev.aura.bungeechat.message.MessagesService;
 import dev.aura.bungeechat.module.StaffChatModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
-import net.md_5.bungee.api.CommandSender;
+import dev.aura.bungeechat.platform.ChatPlayer;
+import dev.aura.bungeechat.platform.ChatSender;
+import dev.aura.bungeechat.platform.Platform;
 
 public class StaffChatCommand extends BaseCommand {
   public StaffChatCommand(StaffChatModule staffChatModule) {
@@ -19,10 +21,16 @@ public class StaffChatCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (!PermissionManager.hasPermission(sender, Permission.COMMAND_STAFFCHAT)) return;
 
-    if (args.length == 0) {
+    if ((args.length == 0)
+        && (sender instanceof ChatPlayer)
+        && !Platform.get().canInterceptChat((ChatPlayer) sender)) {
+      // Without chat interception the channel would be ignored: only /staffchat <message> works
+      MessagesService.sendMessage(
+          sender, Messages.INCORRECT_USAGE.get(sender, "/staffchat <message>"));
+    } else if (args.length == 0) {
       BungeeChatAccount player = BungeeChatAccountManager.getAccount(sender).get();
 
       if (player.getChannelType() == ChannelType.STAFF) {

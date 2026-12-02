@@ -1,12 +1,11 @@
 package dev.aura.bungeechat.module;
 
 import com.typesafe.config.Config;
-import dev.aura.bungeechat.BungeeChat;
 import dev.aura.bungeechat.chatlog.ChatLoggingManager;
 import dev.aura.bungeechat.chatlog.ConsoleLogger;
 import dev.aura.bungeechat.chatlog.FileLogger;
+import dev.aura.bungeechat.event.EventBus;
 import dev.aura.bungeechat.listener.ChatLoggingListener;
-import net.md_5.bungee.api.ProxyServer;
 
 public class ChatLoggingModule extends Module {
   private ChatLoggingListener chatLoggingListener;
@@ -38,14 +37,12 @@ public class ChatLoggingModule extends Module {
 
     chatLoggingListener = new ChatLoggingListener();
 
-    ProxyServer.getInstance()
-        .getPluginManager()
-        .registerListener(BungeeChat.getInstance(), chatLoggingListener);
+    EventBus.register(chatLoggingListener);
   }
 
   @Override
   public void onDisable() {
-    ProxyServer.getInstance().getPluginManager().unregisterListener(chatLoggingListener);
+    EventBus.unregister(chatLoggingListener);
 
     if (chatLoggingListener != null) {
       ChatLoggingManager.removeLogger(consoleLogger);

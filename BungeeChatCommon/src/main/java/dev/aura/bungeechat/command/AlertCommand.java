@@ -8,9 +8,8 @@ import dev.aura.bungeechat.message.PlaceHolderUtil;
 import dev.aura.bungeechat.module.AlertModule;
 import dev.aura.bungeechat.permission.Permission;
 import dev.aura.bungeechat.permission.PermissionManager;
-import net.md_5.bungee.api.CommandSender;
-import net.md_5.bungee.api.ProxyServer;
-import net.md_5.bungee.api.chat.TextComponent;
+import dev.aura.bungeechat.platform.ChatSender;
+import dev.aura.bungeechat.platform.Platform;
 
 public class AlertCommand extends BaseCommand {
   public AlertCommand(AlertModule alertModule) {
@@ -19,7 +18,7 @@ public class AlertCommand extends BaseCommand {
   }
 
   @Override
-  public void execute(CommandSender sender, String[] args) {
+  public void execute(ChatSender sender, String[] args) {
     if (PermissionManager.hasPermission(sender, Permission.COMMAND_ALERT)) {
       if (args.length < 1) {
         MessagesService.sendMessage(
@@ -28,7 +27,7 @@ public class AlertCommand extends BaseCommand {
         String finalMessage = PlaceHolderUtil.transformAltColorCodes(String.join(" ", args));
         String format = Format.ALERT.get(new Context(sender, finalMessage));
 
-        ProxyServer.getInstance().broadcast(TextComponent.fromLegacyText(format));
+        Platform.get().broadcast(format);
       }
     }
   }
