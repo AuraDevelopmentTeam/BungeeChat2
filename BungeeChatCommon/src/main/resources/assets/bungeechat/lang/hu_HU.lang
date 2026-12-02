@@ -42,7 +42,9 @@ notInLocalServer: "&cA helyi chat ki van kapcsolva a szerveren..."
 ####################################################################################################
 messageYourself: "&cNem üzenhetsz magadnak..."
 enableMessenger: "&aBekapcsoltad&e a privát üzeneteket!"
+enableMessengerOthers: "&aBekapcsoltad&e %name% privát üzeneteit!"
 disableMessenger: "&cKikapcsoltad&e a privát üzeneteket!"
+disableMessengerOthers: "&cKikapcsoltad&e %name% privát üzeneteit!"
 noReply: "&cNincs akinek válaszolj."
 replyOffline: "&cA játékos akivel beszéltél már elment."
 hasMessengerDisabled: "&c%name% kikapcsolta a privát üzeneteit!"
@@ -104,7 +106,9 @@ ignoreNobody: "&aMinden online játékos üzeneteit látod!"
 # Filter Messages
 ####################################################################################################
 antiAdvertise: "&cKérlek ne reklámozz!"
+antiCapslock: "&cKérlek ne használj CAPSLOCK-ot!"
 antiDuplication: "&cKérlek ne szemeteld a chatet!"
+antiSpam: "&cKérlek ne küldj ilyen gyorsan üzeneteket!"
 
 ####################################################################################################
 # ChatLock Messages

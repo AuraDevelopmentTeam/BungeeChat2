@@ -42,7 +42,9 @@ notInLocalServer: "&cChat lokalny nie jest włączony na tym serwerze..."
 ####################################################################################################
 messageYourself: "&cNie możesz wysyłać wiadomości prywatnych do samego siebie..."
 enableMessenger: "&ePomyślnie &awłączono&e wiadomości!"
+enableMessengerOthers: "&ePomyślnie &awłączono&e wiadomości gracza %name%!"
 disableMessenger: "&ePomyślnie &cwyłączono&e wiadomości"
+disableMessengerOthers: "&ePomyślnie &cwyłączono&e wiadomości gracza %name%"
 noReply: "&cNie masz komu odpowiedzieć."
 replyOffline: "&cGracz, z którym pisałeś nie jest już dostępny."
 hasMessengerDisabled: "&cGracz %name% ma wyłączone wiadomości!"
@@ -104,7 +106,9 @@ ignoreNobody: "&eAktualnie na serwerze nie ma &ażadnej osoby&e, której ignoruj
 # Filter Messages
 ####################################################################################################
 antiAdvertise: "&cPrzestań zamieszczać reklamy!"
+antiCapslock: "&cNie używaj CAPSLOCKA!"
 antiDuplication: "&cPrzestań spamować!"
+antiSpam: "&cNie wysyłaj wiadomości tak szybko!"
 
 ####################################################################################################
 # ChatLock Messages
