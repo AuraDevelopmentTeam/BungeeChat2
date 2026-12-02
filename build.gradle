@@ -204,7 +204,7 @@ if (releaseWebHook) {
 
             String body = "\n__Changelog:__\n\n${changelog()}"
             if (repository) {
-                def links = ["BungeeChat-Bungee"].collect { mavenJarUrl(repository, releaseGroup, it, releaseVersion) }
+                def links = ["BungeeChat-Bungee", "BungeeChat-Velocity"].collect { mavenJarUrl(repository, releaseGroup, it, releaseVersion) }
                 body += "\n\n__Download:__\n* ${links.join("\n* ")}"
             }
 

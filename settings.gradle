@@ -16,6 +16,11 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
         maven {
+            name = "PaperMC"
+            url = "https://repo.papermc.io/repository/maven-public/"
+            content { includeGroupAndSubgroups "com.velocitypowered" }
+        }
+        maven {
             name = "AuraDevReleases"
             url = "https://maven.aura-dev.team/repository/auradev-releases/"
             content { includeGroupAndSubgroups "dev.aura.lib" }
@@ -53,3 +58,4 @@ rootProject.name = "BungeeChat"
 include "BungeeChatApi"
 include "BungeeChatCommon"
 include "BungeeChatBungee"
+include "BungeeChatVelocity"

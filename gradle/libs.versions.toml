@@ -1,6 +1,7 @@
 [versions]
 # Platforms
 bungeecord = "1.16-R0.3"
+velocity = "4.3.1"
 
 # Libraries bundled in the plugin jars
 hocon = "1.4.0"
@@ -38,6 +39,7 @@ spotbugsPlugin = "6.5.15"
 
 [libraries]
 bungeecord-api = { module = "net.md-5:bungeecord-api", version.ref = "bungeecord" }
+velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
 
 hocon = { module = "com.typesafe:config", version.ref = "hocon" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
