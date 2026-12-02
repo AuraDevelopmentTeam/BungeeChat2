@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GradleCommon ran SpotBugs 4.2.0, which can't read Java 17+ class files.
+  These detectors were added or extended after 4.2.0 and report code that passed the old check.
+  They are excluded so the check stays the same as before; they can be enabled again one by one.
+-->
+<FindBugsFilter>
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP"/>
+  </Match>
+  <Match>
+    <Bug pattern="CT_CONSTRUCTOR_THROW,HSM_HIDING_METHOD,DCN_NULLPOINTER_EXCEPTION"/>
+  </Match>
+  <Match>
+    <Bug pattern="AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
+  </Match>
+  <Match>
+    <Bug pattern="US_USELESS_SUPPRESSION_ON_CLASS,US_USELESS_SUPPRESSION_ON_FIELD,US_USELESS_SUPPRESSION_ON_METHOD"/>
+  </Match>
+</FindBugsFilter>

@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.shadow) apply false
     alias(libs.plugins.spotless) apply false
+    alias(libs.plugins.spotbugs) apply false
 }
 
 // =====================================================================
@@ -25,7 +26,8 @@ String buildType = gitDescription.endsWith("dirty") ? "SNAPSHOT" : (gitDescripti
 int commitCount = (git("rev-list", "--count", "HEAD") ?: "0") as int
 int buildNum = (buildOffset as int) + commitCount + (buildType == "SNAPSHOT" ? 1 : 0)
 
-String branch = (findProperty("branchName") ?: git("describe", "--all").replaceFirst(".*?/", ""))
+// Current branch; "git describe --all" when HEAD is detached (CI passes -PbranchName)
+String branch = (findProperty("branchName") ?: git("symbolic-ref", "--short", "-q", "HEAD") ?: git("describe", "--all").replaceFirst(".*?/", ""))
         .toString()
         .replaceFirst("^refs/(?:heads|tags|pull)/", "")
         .replaceAll("[/\\\\]", "_")
@@ -53,6 +55,182 @@ allprojects {
 }
 
 // =====================================================================
+// CI settings, read from Gradle properties or environment variables like GradleCommon did
+// =====================================================================
+
+def setting = { String name -> findProperty(name) ?: System.getenv(name) }
+
+ext {
+    codacyApiToken = setting("codacyApiToken")
+    devUpdateWebHook = setting("devUpdateWebHook")
+    releaseWebHook = setting("releaseWebHook")
+
+    // "<project name>=<Discord role id>" lines, used to ping a role in the release message
+    // Read before creating the property below, which would hide the -P value
+    def mapping = setting("discordGroupIdMapping")
+    discordGroupIdMapping = new Properties()
+    if (mapping) discordGroupIdMapping.load(new StringReader(mapping.toString()))
+}
+
+// =====================================================================
+// Helpers shared with gradle/reports.gradle and gradle/publishing.gradle
+// =====================================================================
+
+ext {
+    // Changelog of the latest version in CHANGELOG.md
+    changelog = { ->
+        File changelogFile = rootProject.file("CHANGELOG.md")
+        if (!changelogFile.exists()) return "*No Changelog*"
+
+        String text = changelogFile.getText("UTF-8")
+        String[] pieces = text.split("(?m)^(?:Version )?\\d+\\.\\d+\\.\\d+\\S*\\R[-=]+\$", 3)
+        return pieces.length >= 2 ? pieces[1].trim() : text
+    }
+
+    mavenJarUrl = { String repository, group, String artifactId, version ->
+        String base = repository.endsWith("/") ? repository : repository + "/"
+        return "${base}${group.toString().replace('.', '/')}/${artifactId}/${version}/${artifactId}-${version}.jar"
+    }
+
+    // Discord refuses messages longer than 2000 characters: long messages are split on lines
+    postDiscordMessage = { String webHook, String header, String body ->
+        List<String> chunks = [""]
+        (header + "\n" + body).readLines().each { String line ->
+            while (line.length() > 1900) {
+                chunks << line.substring(0, 1900)
+                line = line.substring(1900)
+            }
+            if (chunks.last().length() + line.length() + 1 > 1900) chunks << ""
+            chunks[-1] += line + "\n"
+        }
+
+        def client = java.net.http.HttpClient.newHttpClient()
+        chunks.findAll { !it.isBlank() }.each { String chunk ->
+            def request = java.net.http.HttpRequest.newBuilder(URI.create(webHook))
+                    .header("Content-Type", "application/json")
+                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(groovy.json.JsonOutput.toJson([content: chunk])))
+                    .build()
+            def response = client.send(request, java.net.http.HttpResponse.BodyHandlers.ofString())
+            if (response.statusCode() >= 300) {
+                throw new GradleException("Discord webhook failed: HTTP ${response.statusCode()} ${response.body()}")
+            }
+        }
+    }
+
+    // Coverage totals: [total, covered] for each counter
+    finalCoverage = [instructions: [0, 0], branches: [0, 0], lines: [0, 0], complexity: [0, 0], methods: [0, 0]]
+
+    readJacocoCsv = { File csvFile ->
+        def counters = [instructions: "INSTRUCTION", branches: "BRANCH", lines: "LINE", complexity: "COMPLEXITY", methods: "METHOD"]
+        def totals = counters.collectEntries { key, value -> [(key): [0, 0]] }
+        List<String> rows = csvFile.readLines()
+        List<String> header = rows[0].split(",").toList()
+
+        rows.drop(1).each { String row ->
+            List<String> cells = row.split(",", -1).toList()
+            counters.each { key, counter ->
+                int missed = cells[header.indexOf("${counter}_MISSED".toString())] as int
+                int covered = cells[header.indexOf("${counter}_COVERED".toString())] as int
+                totals[key][0] += missed + covered
+                totals[key][1] += covered
+            }
+        }
+        return totals
+    }
+
+    printCoverageText = { String name, Map totals ->
+        totals.each { counter, values ->
+            double percent = values[0] == 0 ? 100.0 : (values[1] * 100.0 / values[0])
+            println String.format(Locale.ROOT, "Covered %.2f%% of %s for %s.", percent, counter, name)
+        }
+    }
+
+    addToFinalCoverage = { Map totals ->
+        synchronized (finalCoverage) {
+            totals.each { counter, values ->
+                finalCoverage[counter][0] += values[0]
+                finalCoverage[counter][1] += values[1]
+            }
+        }
+    }
+}
+
+// =====================================================================
+// Root tasks
+// =====================================================================
+
+tasks.register("printFinalCoverage") {
+    group = "verification"
+    description = "Prints the coverage of all modules"
+    outputs.upToDateWhen { false }
+    doLast { printCoverageText("all projects", finalCoverage) }
+}
+
+configurations {
+    codacy
+}
+
+dependencies {
+    codacy libs.codacy.coverage.reporter
+}
+
+tasks.register("sendFinalCoverageToCodacy", JavaExec) {
+    group = "verification"
+    description = "Tells Codacy that all modules have sent their coverage"
+    enabled = codacyApiToken != null
+    mainClass = "com.codacy.CodacyCoverageReporter"
+    classpath = configurations.codacy
+    args "final", "--project-token", codacyApiToken ?: ""
+}
+
+def release = tasks.register("release") {
+    group = "publishing"
+    description = "Publishes a release of every module"
+}
+
+if (releaseWebHook) {
+    def postReleaseDiscordMessage = tasks.register("postReleaseDiscordMessage") {
+        group = "publishing"
+        description = "Posts the new release on Discord"
+        String releaseVersion = project.version.toString()
+        String releaseGroup = project.group.toString()
+
+        doLast {
+            String auradevMaven = findProperty("auradev_maven")
+            String repository = (auradevMaven && findProperty("auradev_release_maven")) ? findProperty("auradev_release_maven") : auradevMaven
+
+            String roleId = discordGroupIdMapping.getProperty(rootProject.name)
+            String ping = roleId ? "<@&${roleId}>" : "@${rootProject.name}"
+
+            String body = "\n__Changelog:__\n\n${changelog()}"
+            if (repository) {
+                def links = ["BungeeChat-Bungee"].collect { mavenJarUrl(repository, releaseGroup, it, releaseVersion) }
+                body += "\n\n__Download:__\n* ${links.join("\n* ")}"
+            }
+
+            postDiscordMessage(releaseWebHook, "${ping} - **New Version: ${releaseVersion}**", body)
+        }
+    }
+
+    release.configure { finalizedBy postReleaseDiscordMessage }
+}
+
+tasks.register("gitTag") {
+    group = "help"
+    description = """Tags the current version in git.
+Specify "-Pminor" to update the minor version.
+Specify "-Pmajor" to update the major version."""
+
+    String tagVersion = project.version.toString().tokenize(".").take(3).join(".")
+
+    doLast {
+        providers.exec {
+            commandLine "git", "tag", "-a", "v${tagVersion}", "-m", changelog()
+        }.result.get()
+    }
+}
+
+// =====================================================================
 // Conventions shared by all modules
 // =====================================================================
 
@@ -60,6 +238,7 @@ subprojects {
     apply plugin: "java-library"
     apply plugin: "jacoco"
     apply plugin: "com.diffplug.spotless"
+    apply plugin: "com.github.spotbugs"
 
     def libs = rootProject.libs
 
@@ -142,5 +321,34 @@ subprojects {
             googleJavaFormat()
             target "src/*/java/**/*.java"
         }
+    }
+
+    // SpotBugs, configured here because its classes are not visible in gradle/reports.gradle
+    extensions.configure(com.github.spotbugs.snom.SpotBugsExtension) { spotbugs ->
+        spotbugs.toolVersion = libs.versions.spotbugs.get()
+        spotbugs.effort = com.github.spotbugs.snom.Effort.MAX
+        spotbugs.excludeFilter = rootProject.file("gradle/spotbugs-exclude.xml")
+    }
+
+    tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
+        group = "verification"
+        reports.maybeCreate("xml").required = true
+        reports.maybeCreate("html").required = true
+        finalizedBy "generateSpotbugsReport"
+    }
+
+    tasks.register("spotbugs") {
+        group = "verification"
+        description = "Runs the SpotBugs analysis for all classes"
+        dependsOn tasks.withType(com.github.spotbugs.snom.SpotBugsTask)
+    }
+
+    // Test, coverage, Codacy and SpotBugs reports for the CI
+    apply from: rootProject.file("gradle/reports.gradle")
+
+    // The root "release" task releases every published module
+    def modulePath = path
+    plugins.withId("maven-publish") {
+        release.configure { dependsOn "${modulePath}:release" }
     }
 }

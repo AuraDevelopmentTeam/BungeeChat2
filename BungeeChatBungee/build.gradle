@@ -37,3 +37,5 @@ tasks.named("shadowJar") {
     // bStats refuses to start when it is not relocated
     relocate "org.bstats", "dev.aura.bungeechat.shadow.org.bstats"
 }
+
+apply from: rootProject.file("gradle/publishing.gradle")

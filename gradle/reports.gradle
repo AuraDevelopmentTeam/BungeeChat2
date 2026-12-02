@@ -1,0 +1,132 @@
+// =====================================================================
+// CI reports, applied to every module.
+//
+// Same tasks and file names as the old GradleCommon, so .gitlab-ci.yml keeps working:
+//   - test                 -> <module>-TestReport.zip in the repository root
+//   - coverage             -> coverage summary + <module>-CoverageReport.zip
+//   - sendCoverageToCodacy -> uploads the coverage (needs codacyApiToken)
+//   - spotbugs             -> SpotBugs analysis + <module>-SpotbugsReport.zip (see build.gradle)
+// =====================================================================
+
+def libs = rootProject.libs
+
+// ---------------------------------------------------------------------
+// Test report
+// ---------------------------------------------------------------------
+
+def generateTestReport = tasks.register("generateTestReport", Zip) {
+    group = "verification"
+    description = "Zips the HTML test report into the repository root"
+    from layout.buildDirectory.dir("reports/tests/test")
+    archiveFileName = "${project.name}-TestReport.zip"
+    destinationDirectory = rootProject.layout.projectDirectory
+}
+
+tasks.named("test") { finalizedBy generateTestReport }
+tasks.named("clean") { dependsOn "cleanGenerateTestReport" }
+
+// ---------------------------------------------------------------------
+// Coverage
+// ---------------------------------------------------------------------
+
+tasks.named("jacocoTestReport", JacocoReport) {
+    dependsOn "test"
+    reports {
+        csv.required = true
+        xml.required = true
+        html.required = true
+    }
+}
+
+def generateCoverageReport = tasks.register("generateCoverageReport", Zip) {
+    group = "verification"
+    description = "Zips the HTML coverage report into the repository root"
+    onlyIf { tasks.jacocoTestReport.didWork }
+    from layout.buildDirectory.dir("reports/jacoco/test/html")
+    archiveFileName = "${project.name}-CoverageReport.zip"
+    destinationDirectory = rootProject.layout.projectDirectory
+}
+
+tasks.named("jacocoTestReport") { finalizedBy generateCoverageReport }
+tasks.named("clean") { dependsOn "cleanGenerateCoverageReport" }
+
+def printCoverage = tasks.register("printCoverage") {
+    group = "verification"
+    description = "Prints the coverage of this module"
+    dependsOn "jacocoTestReport"
+    onlyIf { tasks.jacocoTestReport.didWork }
+    outputs.upToDateWhen { false }
+    shouldRunAfter generateCoverageReport
+
+    def csvFile = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.csv")
+
+    doLast {
+        def totals = rootProject.ext.readJacocoCsv(csvFile.get().asFile)
+        rootProject.ext.printCoverageText(project.name, totals)
+        rootProject.ext.addToFinalCoverage(totals)
+    }
+}
+
+rootProject.tasks.named("printFinalCoverage") { dependsOn printCoverage }
+printCoverage.configure { finalizedBy rootProject.tasks.named("printFinalCoverage") }
+
+tasks.named("jacocoTestCoverageVerification") {
+    shouldRunAfter rootProject.tasks.named("printFinalCoverage")
+}
+
+def coverage = tasks.register("coverage") {
+    group = "verification"
+    description = "Prints the coverage and checks the minimum coverage of this module"
+    dependsOn printCoverage, "jacocoTestCoverageVerification"
+}
+
+tasks.named("check") { dependsOn coverage }
+
+// Codacy
+
+configurations {
+    codacy
+}
+
+dependencies {
+    codacy libs.codacy.coverage.reporter
+}
+
+def codacyApiToken = rootProject.ext.codacyApiToken
+
+def sendCoverageToCodacy = tasks.register("sendCoverageToCodacy", JavaExec) {
+    group = "verification"
+    description = "Uploads the coverage of this module to Codacy (needs codacyApiToken)"
+    enabled = codacyApiToken != null
+    onlyIf { tasks.jacocoTestReport.didWork }
+    // Like GradleCommon: only run the tests when the coverage can be sent
+    if (codacyApiToken) {
+        dependsOn "jacocoTestReport"
+        finalizedBy rootProject.tasks.named("sendFinalCoverageToCodacy")
+    }
+
+    mainClass = "com.codacy.CodacyCoverageReporter"
+    classpath = configurations.codacy
+    args "report",
+            "--language", "Java",
+            "--coverage-report", layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml").get().asFile.path,
+            "--project-token", codacyApiToken ?: "",
+            "--partial"
+}
+
+rootProject.tasks.named("sendFinalCoverageToCodacy") { dependsOn sendCoverageToCodacy }
+
+// ---------------------------------------------------------------------
+// SpotBugs
+// The plugin is configured in the root build.gradle: its classes are not visible here.
+// ---------------------------------------------------------------------
+
+def generateSpotbugsReport = tasks.register("generateSpotbugsReport", Zip) {
+    group = "verification"
+    description = "Zips the SpotBugs reports into the repository root"
+    from layout.buildDirectory.dir("reports/spotbugs")
+    archiveFileName = "${project.name}-SpotbugsReport.zip"
+    destinationDirectory = rootProject.layout.projectDirectory
+}
+
+tasks.named("clean") { dependsOn "cleanGenerateSpotbugsReport" }

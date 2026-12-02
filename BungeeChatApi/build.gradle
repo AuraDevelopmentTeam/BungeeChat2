@@ -1,6 +1,8 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 
 description = "The API for Bungee Chat!"
+// Published as dev.aura.bungeechat.api:BungeeChatApi, like before
+group = "dev.aura.bungeechat.api"
 
 dependencies {
     api libs.versionLib
@@ -35,3 +37,8 @@ jacocoTestCoverageVerification {
     }
 }
 check.dependsOn jacocoTestCoverageVerification
+
+// The javadoc is generated from the sources with the tokens replaced
+ext.delombokSourceDirs = processSources
+
+apply from: rootProject.file("gradle/publishing.gradle")
